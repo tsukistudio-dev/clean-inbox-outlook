@@ -13,17 +13,38 @@
     root.dataset.ciAvatars = S.showAvatars === false ? 'off' : 'on';
     root.dataset.ciPreviews = S.showPreviews === false ? 'off' : 'on';
     body.classList.toggle('ci-nofolders', !!S.folderPaneCollapsed);
+    root.dataset.ciAuto = S.autoWidths ? 'on' : 'off';
     const fs = (S.fonts && S.fonts.ui && S.fonts.ui.size) || 13;
     root.style.setProperty('--ci-fs', fs + 'px');
     root.style.setProperty('--ci-fs-sm', Math.max(11, fs - 1) + 'px');
     root.style.setProperty('--ci-fs-xs', Math.max(10.5, fs - 2) + 'px');
-    root.style.setProperty('--ci-folder-w', S.widths.folder + 'px');
-    root.style.setProperty('--ci-list-w', S.widths.list + 'px');
+    CI.applyWidths();
     CI.renderRibbon();
     CI.placeListDivider();
     CI.applyGrouping();
     CI.updateEmpty();
   };
+
+  /* pane widths: follow the window until the user drags a divider or types a number */
+  CI.effWidths = () => {
+    const vw = window.innerWidth || 1440;
+    if (!S.autoWidths) return { folder: S.widths.folder, list: S.widths.list };
+    return {
+      folder: Math.round(Math.max(216, Math.min(280, vw * 0.14))),
+      list: Math.round(Math.max(400, Math.min(720, vw * 0.36)))
+    };
+  };
+  CI.applyWidths = () => {
+    const w = CI.effWidths();
+    root.style.setProperty('--ci-folder-w', w.folder + 'px');
+    root.style.setProperty('--ci-list-w', w.list + 'px');
+  };
+  let wTimer = 0;
+  window.addEventListener('resize', () => {
+    if (!S.autoWidths) return;
+    clearTimeout(wTimer);
+    wTimer = setTimeout(() => { CI.applyWidths(); CI.placeListDivider(); }, 120);
+  });
 
   /* ---------- commands ---------- */
   const gmail = (names) => CI.click(CI.gmailButton(names));
@@ -47,7 +68,7 @@
     toggleFolders: () => { S.folderPaneCollapsed = !S.folderPaneCollapsed; CI.saveSettings(); },
     toggleGrouping: () => { S.grouping = !S.grouping; CI.saveSettings(); },
     ribbonCycle: () => { S.ribbonMode = { expanded: 'simplified', simplified: 'collapsed', collapsed: 'expanded', full: 'simplified' }[S.ribbonMode] || 'expanded'; CI.saveSettings(); },
-    resetView: () => { S.density = 'comfortable'; S.readingPane = 'right'; S.theme = 'light'; S.widths = { folder: 248, list: 520 }; S.folderPaneCollapsed = false; CI.saveSettings(); },
+    resetView: () => { S.density = 'comfortable'; S.readingPane = 'right'; S.theme = 'light'; S.autoWidths = true; S.widths = { folder: 216, list: 360 }; S.folderPaneCollapsed = false; CI.saveSettings(); },
     resetAll: () => { if (confirm('Reset all Clean Inbox settings?')) { Object.assign(S, JSON.parse(JSON.stringify(CI.DEFAULTS))); CI.saveSettings(); } },
     about: () => alert('Clean Inbox for Gmail 3.4.0 by Tsuki Studio.\nAn independent product. Not affiliated with Microsoft or Google.'),
     shortcuts: () => alert('Gmail keyboard shortcuts must be enabled in Gmail settings. Press ? in Gmail for the list.'),
@@ -93,8 +114,9 @@
       '<div class="row"><label>Interface font size</label><input type="number" min="9" max="18" step="0.5" data-set="uiSize" value="' + S.fonts.ui.size + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
       '<h4>Layout</h4>' +
       '<div class="row"><label>Reading pane</label><select data-set="readingPane">' + opt('right', 'Right', S.readingPane) + opt('bottom', 'Bottom', S.readingPane) + '</select></div>' +
-      '<div class="row"><label>Folder pane width</label><input type="number" min="160" max="420" step="4" data-w="folder" value="' + S.widths.folder + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
-      '<div class="row"><label>Message list width</label><input type="number" min="280" max="900" step="4" data-w="list" value="' + S.widths.list + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
+      '<div class="row"><label>Folder pane width</label><input type="number" min="160" max="420" step="4" data-w="folder" value="' + CI.effWidths().folder + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
+      '<div class="row"><label>Message list width</label><input type="number" min="280" max="900" step="4" data-w="list" value="' + CI.effWidths().list + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
+      '<div class="row"><label>Fit panes to window</label><input type="checkbox" data-b="autoWidths"' + (S.autoWidths ? ' checked' : '') + '></div>' +
       '<div class="row"><label>Sender avatars</label><input type="checkbox" data-b="showAvatars"' + (S.showAvatars === false ? '' : ' checked') + '></div>' +
       '<div class="row"><label>Message previews</label><input type="checkbox" data-b="showPreviews"' + (S.showPreviews === false ? '' : ' checked') + '></div>' +
       '<h4>Compose defaults</h4>' +
@@ -109,7 +131,7 @@
       const t = e.target;
       if (t.dataset.k) { S.fonts.compose[t.dataset.k][t.dataset.f] = t.dataset.f === 'size' ? parseFloat(t.value) : t.value; CI.saveSettings(); pv(); return; }
       if (t.dataset.b) { S[t.dataset.b] = t.checked; CI.saveSettings(); return; }
-      if (t.dataset.w) { S.widths[t.dataset.w] = parseInt(t.value, 10) || S.widths[t.dataset.w]; CI.saveSettings(); return; }
+      if (t.dataset.w) { S.autoWidths = false; S.widths[t.dataset.w] = parseInt(t.value, 10) || S.widths[t.dataset.w]; CI.saveSettings(); return; }
       if (t.dataset.set === 'uiSize') { S.fonts.ui.size = parseFloat(t.value) || 13; CI.saveSettings(); return; }
       if (t.dataset.set) { S[t.dataset.set] = t.value; CI.saveSettings(); }
     });
@@ -193,6 +215,7 @@
       drag(d, 'list', ev => {
         const main = document.querySelector('div[role=main]'); if (!main) return;
         const left = main.getBoundingClientRect().left;
+        S.autoWidths = false;
         S.widths.list = Math.max(280, Math.min(900, ev.clientX - left));
         CI.applySettings();
       });
@@ -203,6 +226,7 @@
     if (!d || d.dataset.bound) return;
     d.dataset.bound = '1';
     drag(d, 'folder', ev => {
+      S.autoWidths = false;
       S.widths.folder = Math.max(160, Math.min(420, ev.clientX - 48));
       CI.applySettings();
     });
