@@ -21,11 +21,21 @@ CI.DEFAULTS = {
   }
 };
 CI.settings = JSON.parse(JSON.stringify(CI.DEFAULTS));
+CI.SETTINGS_VERSION = 4;
 const hasStore = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
 function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = merge(a[k] || {}, b[k]); } else a[k] = b[k]; } return a; }
 CI.loadSettings = () => new Promise(res => {
   if (!hasStore) return res(CI.settings);
-  chrome.storage.local.get('ci_settings', r => { if (r.ci_settings) merge(CI.settings, r.ci_settings); res(CI.settings); });
+  chrome.storage.local.get('ci_settings', r => {
+    if (r.ci_settings) merge(CI.settings, r.ci_settings);
+    // v4: the shell was rebuilt around a wider list pane; move old default widths over.
+    if (!CI.settings.v || CI.settings.v < CI.SETTINGS_VERSION) {
+      if (CI.settings.widths && (CI.settings.widths.list || 0) < 460) CI.settings.widths.list = 520;
+      if (CI.settings.widths && (CI.settings.widths.folder || 0) < 220) CI.settings.widths.folder = 248;
+      CI.settings.v = CI.SETTINGS_VERSION;
+    }
+    res(CI.settings);
+  });
 });
 CI.saveSettings = () => { if (hasStore) chrome.storage.local.set({ci_settings: CI.settings}); CI.applySettings && CI.applySettings(); };
 // Points to CSS: always emit pt units so 11 pt is real 11 pt (14.6667 px at 100%).
