@@ -15,7 +15,8 @@
   --ci-font-emoji:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;
   --ci-fs:13px; --ci-fs-sm:12px; --ci-fs-xs:11px;
   --ci-appbar-h:48px; --ci-tabs-h:32px; --ci-cmd-h:60px;
-  --ci-top:calc(var(--ci-appbar-h) + var(--ci-tabs-h) + var(--ci-cmd-h));
+  --ci-ribbon-h:calc(var(--ci-tabs-h) + var(--ci-cmd-h));
+  --ci-top:calc(var(--ci-appbar-h) + var(--ci-ribbon-h));
   --ci-rail-w:48px; --ci-folder-w:248px; --ci-list-w:520px;
   --ci-r:4px; --ci-r-lg:8px;
   --ci-shadow-1:0 1px 2px rgba(0,0,0,.10),0 0 2px rgba(0,0,0,.08);
@@ -214,7 +215,7 @@ body.ci-on tr.zA>td.xW{position:absolute!important;right:12px;top:10px;width:aut
 body.ci-on tr.zA>td.xW *{font-size:var(--ci-fs-xs)!important;color:inherit!important}
 body.ci-on tr.zA.zE>td.xW{color:var(--ci-accent)!important;font-weight:600}
 /* states: no heavy outlines anywhere */
-body.ci-on tr.zA.x7,body.ci-on tr.zA.ci-sel{background:var(--ci-sel)!important;border-left-color:var(--ci-accent)!important}
+body.ci-on tr.zA.x7,body.ci-on tr.zA.aqw,body.ci-on tr.zA.ci-sel{background:var(--ci-sel)!important;border-left-color:var(--ci-accent)!important}
 body.ci-on tr.zA.yO{outline:0!important;background:var(--ci-surface)!important}
 body.ci-on tr.zA.yO:hover{background:var(--ci-hover)!important}
 body.ci-on tr.zA:focus-visible{outline:2px solid var(--ci-accent)!important;outline-offset:-2px}
@@ -254,7 +255,7 @@ body.ci-on div.Nu.S3.aZ6.ci-isempty #ci-empty{display:flex}
 
 /* ============ 11. Compose workspace ============ */
 body.ci-on .M9.ci-cw{position:fixed!important;left:calc(var(--ci-rail-w) + var(--ci-folder-w) + var(--ci-list-w) + 4px)!important;top:var(--ci-top)!important;right:0!important;bottom:0!important;
-  width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;
+  width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:-3px 0 14px rgba(0,0,0,.07)!important;
   border-left:1px solid var(--ci-stroke)!important;background:var(--ci-surface)!important;z-index:4!important;display:flex!important;flex-direction:column;overflow:hidden!important}
 body.ci-nofolders.ci-on .M9.ci-cw{left:calc(var(--ci-rail-w) + var(--ci-list-w) + 4px)!important}
 body.ci-on .M9.ci-cw.ci-cw-expand{left:var(--ci-rail-w)!important;top:var(--ci-top)!important}
@@ -437,3 +438,107 @@ body.ci-on div.Nu.S3.aZ6 .a3s{overflow-x:auto!important}
 body.ci-on div.Nu.S3.aZ6 .a3s img{max-width:100%!important;height:auto!important}
 body.ci-on div.Nu.S3.aZ6 .a3s pre{white-space:pre-wrap!important;word-break:break-word}
 body.ci-on div.Nu.S3.aZ6 .hP+.hp,body.ci-on div.Nu.S3.aZ6 .hP .hp{color:var(--ci-fg-3)!important}
+
+/* ============ 20. Phase 2: proportions, density, list text ============ */
+:root{--ci-folder-w:216px;--ci-list-w:360px;--ci-row-h:74px}
+html[data-ci-density=compact]{--ci-row-h:56px}
+html[data-ci-density=standard]{--ci-row-h:74px}
+html[data-ci-density=comfortable]{--ci-row-h:84px}
+/* rows: give the text the full width, keep the date and avatar out of the way */
+body.ci-on tr.zA{padding:10px 66px 10px 50px!important}
+html[data-ci-density=compact] body.ci-on tr.zA{padding-top:7px!important;padding-bottom:7px!important}
+body.ci-on tr.zA>td.xW{right:10px!important;top:11px}
+body.ci-on tr.zA>td.a4W{min-width:0!important;width:auto!important;max-width:none!important}
+body.ci-on tr.zA>td.a4W .xS,body.ci-on tr.zA>td.a4W .xT,body.ci-on tr.zA>td.a4W .y6{min-width:0!important;max-width:none!important;width:auto!important}
+body.ci-on tr.zA>td.a4W .bog,body.ci-on tr.zA>td.a4W .y2{max-width:100%!important;min-width:0!important}
+body.ci-on tr.zA>td.yX{max-width:none!important}
+.ci-av{left:10px;width:32px;height:32px;font-size:11px}
+html[data-ci-density=compact] .ci-av{width:26px;height:26px;font-size:10px}
+body.ci-on tr.zA>td.oZ-x3{left:12px}
+/* ============ 21. Gmail's own list toolbar: keep selection + pagination only ============ */
+body.ci-on div[role=main] .D.E.G-atb{height:36px!important;min-height:36px!important}
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Delete"],body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Archive"],
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Report spam"],body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Move to"],
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Labels"],body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Mark as unread"],
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Mark as read"],body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Snooze"],
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="More"],body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Print all"],
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Refresh"]{display:none!important}
+body.ci-on div[role=main] .D.E.G-atb [data-tooltip="Select all"],body.ci-on div[role=main] .D.E.G-atb [role=checkbox]{display:inline-flex!important}
+body.ci-on div[role=main] .D.E.G-atb *{color:var(--ci-fg-2)!important;font-size:var(--ci-fs-sm)!important}
+/* ============ 22. Notifications above the panes ============ */
+body.ci-on div[role=alert],body.ci-on .bAq,body.ci-on .vh,body.ci-on .ag,body.ci-on .aT5-aOt-I{z-index:2147483000!important}
+body.ci-on .M9.ci-cw{z-index:1500!important}
+body.ci-on div[role=alert]{max-width:calc(100vw - 32px)}
+/* ============ 23. Ribbon modes ============ */
+html[data-ci-ribbon=simplified] .ci-grp-l{display:none}
+html[data-ci-ribbon=simplified] .ci-grp{padding:6px 5px}
+html[data-ci-ribbon=simplified] .ci-tb{width:30px;height:30px}
+html[data-ci-ribbon=simplified] .ci-tb-t span{display:none}
+html[data-ci-ribbon=simplified] #ci-body{gap:2px}
+html[data-ci-ribbon=expanded] .ci-grp-l,html[data-ci-ribbon=full] .ci-grp-l{display:block}
+/* ============ 24. Compose header: compact ============ */
+body.ci-on .M9.ci-cw .ci-cw-top{height:44px;padding:0 10px}
+body.ci-on .M9.ci-cw .ci-cw-sendmain{height:30px;padding:0 14px}
+body.ci-on .M9.ci-cw .ci-cw-sendmore{height:30px;width:24px}
+body.ci-on .M9.ci-cw .ci-cw-tools .ci-rb{width:30px;height:30px}
+body.ci-on .M9.ci-cw .aoD.hl,body.ci-on .M9.ci-cw .aoD{min-height:34px!important;padding:0 12px!important}
+body.ci-on .M9.ci-cw .aoD.az6{min-height:34px!important}
+body.ci-on .M9.ci-cw .aoT,body.ci-on .M9.ci-cw input[name=subjectbox]{height:34px!important;padding:0 12px!important}
+body.ci-on .M9.ci-cw div[aria-label="Message Body"]{padding:12px 14px!important}
+/* ============ 25. Contextual compose ribbon in the application ribbon ============ */
+html[data-ci-compose]{--ci-ribbon-h:100px}
+body.ci-compose-mode #ci-tabs,body.ci-compose-mode #ci-body{display:none!important}
+html[data-ci-compose] #ci-ribbon{border-bottom:0}
+#ci-ribbon>.ci-cw-ribbon{display:none}
+body.ci-compose-mode #ci-ribbon>.ci-cw-ribbon{display:block}
+body.ci-compose-mode #ci-ribbon>.ci-cw-ribbon .ci-cw-panel{height:64px;background:var(--ci-surface-2);border-bottom:1px solid var(--ci-stroke)}
+body.ci-compose-mode #ci-ribbon>.ci-cw-ribbon .ci-cw-tabs{height:36px}
+
+/* preview + subject ellipsis */
+body.ci-on tr.zA>td.a4W .y2,body.ci-on tr.zA>td.a4W .bog{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;display:block!important;max-width:100%!important}
+body.ci-on tr.zA>td.a4W>div{min-width:0!important;overflow:hidden!important}
+
+/* ============ 26. Appearance preferences ============ */
+html[data-ci-avatars=off] .ci-av{display:none!important}
+html[data-ci-avatars=off] body.ci-on tr.zA{padding-left:18px!important}
+html[data-ci-previews=off] body.ci-on tr.zA>td.a4W .y2{display:none!important}
+html[data-ci-previews=off]{--ci-row-h:60px}
+#ci-settings{position:fixed;top:calc(var(--ci-top) + 8px);right:16px;width:520px;max-height:calc(100vh - var(--ci-top) - 24px);overflow-y:auto;
+  background:var(--ci-surface);color:var(--ci-fg);border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r-lg);box-shadow:var(--ci-shadow-2);
+  z-index:var(--ci-z-menu);font-size:var(--ci-fs);padding:16px}
+#ci-settings h3{margin:0 0 10px;font-size:16px;font-weight:600}
+#ci-settings h4{margin:16px 0 6px;font-size:var(--ci-fs-sm);font-weight:600;color:var(--ci-fg-2);text-transform:none}
+#ci-settings .row{display:flex;align-items:center;gap:10px;margin:6px 0}
+#ci-settings .row>label{flex:0 0 170px;font-size:var(--ci-fs-sm);color:var(--ci-fg-2)}
+#ci-settings .row select,#ci-settings .row input[type=number],#ci-settings .row input[type=text]{flex:1;height:28px;border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r);
+  background:var(--ci-surface);color:var(--ci-fg);font-size:var(--ci-fs-sm);padding:0 6px}
+#ci-settings .row input[type=checkbox]{width:16px;height:16px}
+#ci-settings .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#ci-settings button{height:30px;padding:0 14px;border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r);background:var(--ci-surface);font-size:var(--ci-fs-sm)}
+#ci-settings button:hover{background:var(--ci-hover)}
+#ci-settings button.primary{background:var(--ci-accent);color:#fff;border-color:var(--ci-accent)}
+#ci-settings .pv{margin:8px 0;padding:10px;border:1px solid var(--ci-stroke);border-radius:var(--ci-r);background:var(--ci-surface-2)}
+
+/* ============ 27. Gmail toast (snackbar) -> bottom-right toast ============ */
+body.ci-on .bAp{position:static!important;width:auto!important;z-index:var(--ci-z-menu)!important;pointer-events:none}
+body.ci-on .bAp .vh{position:fixed!important;left:auto!important;right:20px!important;bottom:20px!important;top:auto!important;max-width:min(420px,60vw)!important;
+  z-index:var(--ci-z-menu)!important;pointer-events:auto}
+body.ci-on .bAp .J-J5-Ji{pointer-events:auto}
+body.ci-on .bAp .vh{background:#323130!important;color:#fff!important;border-radius:6px!important;box-shadow:0 8px 22px rgba(0,0,0,.3)!important;
+  min-height:40px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:8px 12px!important;border:0!important}
+body.ci-on .bAp .vh .aT,body.ci-on .bAp .vh .bAq,body.ci-on .bAp .vh .bAo{color:#fff!important;font-family:var(--ci-font)!important;font-size:var(--ci-fs)!important;line-height:1.35}
+body.ci-on .bAp .vh .a8k{color:#8ec8ff!important;font-weight:600!important;text-decoration:none!important;cursor:pointer}
+body.ci-on .bAp .vh .bBe{margin-left:6px!important;width:24px!important;height:24px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:4px!important}
+body.ci-on .bAp .vh .bBe:hover{background:rgba(255,255,255,.12)!important}
+body.ci-on .bAp .vh .bBf{filter:invert(1)}
+body.ci-on .bAp .UD,body.ci-on .bAp .UB{display:none!important}
+
+/* ============ 28. Date group labels drawn inside the first row (no inserted rows) ============ */
+body.ci-on tr.zA.ci-grp-start{position:relative;margin-top:26px!important}
+body.ci-on tr.zA.ci-grp-start::before{content:attr(data-ci-group);position:absolute;left:0;right:0;top:-26px;height:26px;
+  display:flex;align-items:center;gap:6px;padding:0 10px;box-sizing:border-box;
+  font-size:var(--ci-fs-xs);font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--ci-fg-2);
+  background:var(--ci-surface-2);border-bottom:1px solid var(--ci-stroke);z-index:1}
+body.ci-on tr.zA.ci-grp-start::after{content:'';position:absolute;left:12px;top:-19px;width:6px;height:6px;
+  border-right:1.5px solid var(--ci-fg-3);border-bottom:1.5px solid var(--ci-fg-3);transform:rotate(45deg)}
+body.ci-on tr.ci-grp{display:none!important}
