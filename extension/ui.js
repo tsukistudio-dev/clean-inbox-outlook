@@ -56,7 +56,7 @@ CI.RIBBON = {
     { id: 'view', label: 'View', pri: 4, items: [['print', 'print', 'Print'], ['refresh', 'refresh', 'Refresh']] }
   ],
   view: [
-    { id: 'layout', label: 'Layout', pri: 0, html: () => '<label class="ci-tb-t" style="gap:6px">Reading pane<select data-set="readingPane" style="height:26px"><option value="right">Right</option><option value="bottom">Bottom</option><option value="off">Off</option></select></label>' },
+    { id: 'layout', label: 'Layout', pri: 0, html: () => '<label class="ci-tb-t" style="gap:6px">Reading pane<select data-set="readingPane" style="height:26px"><option value="right">Right</option><option value="bottom">Bottom</option></select></label>' },
     { id: 'density', label: 'Density', pri: 1, html: () => '<label class="ci-tb-t" style="gap:6px">Density<select data-set="density" style="height:26px"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>' },
     { id: 'theme', label: 'Theme', pri: 1, html: () => '<label class="ci-tb-t" style="gap:6px">Theme<select data-set="theme" style="height:26px"><option value="light">Light</option><option value="dark">Dark</option></select></label>' },
     { id: 'panes', label: 'Panes', pri: 2, items: [['toggleFolders', 'files', 'Folder pane'], ['toggleGrouping', 'cal', 'Group by date']] },
