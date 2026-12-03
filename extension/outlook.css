@@ -270,3 +270,21 @@ html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-tab.on{color:#6cb4ff}
 html[data-ci-theme=dark] body.ci-on .M9.ci-cw td.I5.bzE,html[data-ci-theme=dark] body.ci-on .M9.ci-cw form.bAs,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoI,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.aoP{background:#1f1f1f!important;border-color:#3a3a3a!important}
 html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aUy{background:#1f1f1f!important}
 html[data-ci-theme=dark] body.ci-on .M9.ci-cw .agh,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aGb,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .afx,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .agb{background:#1f1f1f!important;color:#e8e8e8!important}
+
+/* ---------- 3.3.0: signature, emoji picker, recipient row fit ---------- */
+.ci-cw-sig{white-space:pre-wrap}
+.ci-cw-emojis{position:absolute;z-index:30;display:none;grid-template-columns:repeat(8,26px);gap:2px;background:var(--ci-card);border:1px solid var(--ci-line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:6px;max-height:214px;overflow:auto}
+.ci-cw-emojis.on{display:grid}
+.ci-cw-emj{width:26px;height:26px;border:0;background:none;font-size:16px;line-height:1;cursor:pointer;border-radius:4px;padding:0;color:inherit}
+.ci-cw-emj:hover{background:var(--ci-hover)}
+.ci-cw-sigset{display:flex;flex-direction:column;gap:6px;padding:6px 12px 2px;flex:1 1 240px;min-width:230px}
+.ci-cw-sigtext{width:100%;min-height:56px;resize:vertical;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:6px}
+.ci-cw-sigrow{display:flex;gap:14px;flex-wrap:wrap;font:var(--ci-ui-size) var(--ci-ui-font);color:var(--ci-fg)}
+.ci-cw-sigchk{display:flex;align-items:center;gap:4px;cursor:pointer}
+html[data-ci-theme=dark] .ci-cw-emojis{background:#252525;border-color:#4a4a4a}
+body.ci-on .M9.ci-cw table.IG{width:100%!important;table-layout:auto!important}
+body.ci-on .M9.ci-cw td.Iy{max-width:none!important;min-width:0!important}
+body.ci-on .M9.ci-cw td.bzg{max-width:78px;overflow:hidden}
+body.ci-on .M9.ci-cw .ci-cw-panel[data-panel=options]{flex-wrap:wrap;max-height:none;overflow:visible;align-items:flex-start;row-gap:4px}
+body.ci-on .M9.ci-cw .ci-cw-panel[data-panel=options] .ci-cw-note{flex:1 1 100%;padding:2px 8px}
+.ci-cw-sigset .ci-cw-grp-l{display:block;margin:0 0 4px}
