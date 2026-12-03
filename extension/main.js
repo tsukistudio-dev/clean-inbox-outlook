@@ -72,19 +72,21 @@
     resetAll: () => { if (confirm('Reset all Clean Inbox settings?')) { Object.assign(S, JSON.parse(JSON.stringify(CI.DEFAULTS))); CI.saveSettings(); } },
     about: () => alert('Clean Inbox for Gmail 3.4.0 by Tsuki Studio.\nAn independent product. Not affiliated with Microsoft or Google.'),
     shortcuts: () => alert('Gmail keyboard shortcuts must be enabled in Gmail settings. Press ? in Gmail for the list.'),
-    print: () => window.print(),
-    star: () => gmail(CI.SEL.buttons.star),
-    unread: () => gmail(CI.SEL.buttons.unread),
-    delete: () => gmail(CI.SEL.buttons.delete),
-    archive: () => gmail(CI.SEL.buttons.archive),
-    spam: () => gmail(CI.SEL.buttons.spam),
-    moveTo: () => gmail(CI.SEL.buttons.moveTo),
-    labels: () => gmail(CI.SEL.buttons.labels),
-    snooze: () => gmail(CI.SEL.buttons.snooze),
-    reply: () => gmail(CI.SEL.buttons.reply),
-    replyAll: () => gmail(CI.SEL.buttons.replyAll),
-    forward: () => gmail(CI.SEL.buttons.forward),
-    refresh: () => gmail(CI.SEL.buttons.refresh),
+    /* Every Gmail action runs through CI.runCmd (commands.js) so the ribbon, the
+       menus and the keyboard always target the same message. */
+    print: (b) => CI.runCmd('print', b),
+    star: (b) => CI.runCmd('star', b),
+    unread: (b) => CI.runCmd('unread', b),
+    delete: (b) => CI.runCmd('delete', b),
+    archive: (b) => CI.runCmd('archive', b),
+    spam: (b) => CI.runCmd('spam', b),
+    moveTo: (b) => CI.runCmd('moveTo', b),
+    labels: (b) => CI.runCmd('labels', b),
+    snooze: (b) => CI.runCmd('snooze', b),
+    reply: (b) => CI.runCmd('reply', b),
+    replyAll: (b) => CI.runCmd('replyAll', b),
+    forward: (b) => CI.runCmd('forward', b),
+    refresh: (b) => CI.runCmd('refresh', b),
     restoreGmail: () => {
       S.enabled = false; CI.saveSettings();
       const b = document.createElement('button'); b.id = 'ci-restore'; b.textContent = 'Back to the Clean Inbox layout';
@@ -155,13 +157,7 @@
       if (rib && S.ribbonMode === 'collapsed' && rib.classList.contains('ci-peek') && b.closest('#ci-body')) setTimeout(() => rib.classList.remove('ci-peek'), 180);
       const fn = cmd[b.dataset.cmd];
       if (fn) { e.preventDefault(); return fn(b, e); }
-      const names = CI.SEL.buttons[b.dataset.cmd];
-      if (names) {
-        e.preventDefault();
-        const ok = gmail(names);
-        if (!ok) { b.classList.add('ci-unavail'); b.title = (b.title || '') + ' - select a message first'; }
-        return;
-      }
+      if (CI.runCmd(b.dataset.cmd, b)) { e.preventDefault(); return; }
     }
     const t = e.target.closest('#ci-tabs [data-tab]');
     if (t) {
@@ -187,13 +183,9 @@
       if (rp && rp.classList.contains('ci-peek')) rp.classList.remove('ci-peek');
     }
     if (e.target.id === 'ci-q' && e.key === 'Enter') {
-      const g = document.querySelector('input[name="q"]');
-      if (g) {
-        g.value = e.target.value;
-        g.dispatchEvent(new Event('input', { bubbles: true }));
-        if (g.form && g.form.requestSubmit) g.form.requestSubmit();
-        else g.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-      } else location.hash = '#search/' + encodeURIComponent(e.target.value);
+      const q = e.target.value.trim();
+      /* Gmail's own search form ignores a scripted submit; its search route is reliable. */
+      if (q) location.hash = '#search/' + encodeURIComponent(q);
     }
     if (e.key === 'Escape') CI.closeMenus();
   });
@@ -360,11 +352,33 @@
     });
   };
 
+  /* ---------- continuous loading ----------
+     Gmail's list arrives in pages of 50. When the list is scrolled to its end,
+     bring in the next page and put the list back at the top so reading carries on. */
+  let autoLoadAt = 0;
+  CI.advanceList = () => {
+    const older = [...document.querySelectorAll('[data-tooltip="Older"]')].find(b => b.getBoundingClientRect().height > 0);
+    if (!older || older.getAttribute('aria-disabled') === 'true') return false;
+    CI.cmdState.press(older);
+    const c = [...document.querySelectorAll('div.Nu.tf.aZ6')].find(e => e.scrollHeight > e.clientHeight + 40);
+    if (c) setTimeout(() => { c.scrollTop = 0; }, 450);
+    return true;
+  };
+  document.addEventListener('scroll', e => {
+    const c = e.target;
+    if (!c || c.nodeType !== 1 || !/\baZ6\b/.test(c.className || '') || /\bS3\b/.test(c.className || '')) return;
+    if (Date.now() - autoLoadAt < 1800) return;
+    if (c.scrollHeight - (c.scrollTop + c.clientHeight) > 48) return;
+    autoLoadAt = Date.now();
+    setTimeout(() => { try { CI.advanceList(); } catch (err) {} }, 120);
+  }, true);
+
   /* ---------- observers ---------- */
   let pending = false;
   const scan = () => {
     pending = false;
     CI.expandFolders();
+    CI.syncCmdState();
     CI.decorate();
     CI.syncComposeHit();
     CI.applyGrouping();
@@ -398,6 +412,7 @@
   CI.syncComposeHit();
   CI.applySettings();
   CI.updateEmpty();
+  CI.syncCmdState();
   CI.fontDatalist();
   // account chip label from Gmail's own account button
   const setAcct = () => {
