@@ -9,8 +9,14 @@
     root.dataset.ciTheme = S.theme;
     root.dataset.ciDensity = S.density;
     root.dataset.ciPane = S.readingPane;
-    root.dataset.ciRibbon = S.ribbonMode;
+    root.dataset.ciRibbon = S.ribbonMode === 'full' ? 'expanded' : S.ribbonMode;
+    root.dataset.ciAvatars = S.showAvatars === false ? 'off' : 'on';
+    root.dataset.ciPreviews = S.showPreviews === false ? 'off' : 'on';
     body.classList.toggle('ci-nofolders', !!S.folderPaneCollapsed);
+    const fs = (S.fonts && S.fonts.ui && S.fonts.ui.size) || 13;
+    root.style.setProperty('--ci-fs', fs + 'px');
+    root.style.setProperty('--ci-fs-sm', Math.max(9, fs - 1) + 'px');
+    root.style.setProperty('--ci-fs-xs', Math.max(8, fs - 2) + 'px');
     root.style.setProperty('--ci-folder-w', S.widths.folder + 'px');
     root.style.setProperty('--ci-list-w', S.widths.list + 'px');
     CI.renderRibbon();
@@ -40,7 +46,7 @@
     find: () => { const q = document.getElementById('ci-q'); if (q) { q.focus(); q.select(); } },
     toggleFolders: () => { S.folderPaneCollapsed = !S.folderPaneCollapsed; CI.saveSettings(); },
     toggleGrouping: () => { S.grouping = !S.grouping; CI.saveSettings(); },
-    ribbonCycle: () => { S.ribbonMode = { full: 'simplified', simplified: 'collapsed', collapsed: 'full' }[S.ribbonMode]; CI.saveSettings(); },
+    ribbonCycle: () => { S.ribbonMode = { expanded: 'simplified', simplified: 'collapsed', collapsed: 'expanded', full: 'simplified' }[S.ribbonMode] || 'expanded'; CI.saveSettings(); },
     resetView: () => { S.density = 'comfortable'; S.readingPane = 'right'; S.theme = 'light'; S.widths = { folder: 248, list: 520 }; S.folderPaneCollapsed = false; CI.saveSettings(); },
     resetAll: () => { if (confirm('Reset all Clean Inbox settings?')) { Object.assign(S, JSON.parse(JSON.stringify(CI.DEFAULTS))); CI.saveSettings(); } },
     about: () => alert('Clean Inbox for Gmail 3.4.0 by Tsuki Studio.\nAn independent product. Not affiliated with Microsoft or Google.'),
@@ -67,28 +73,45 @@
   };
   CI.cmd = cmd;
 
-  /* ---------- settings dialog (compose fonts) ---------- */
-  CI.openFontDialog = () => {
-    let d = document.getElementById('ci-fontdlg');
+  /* ---------- settings dialog ---------- */
+  CI.openSettings = () => {
+    let d = document.getElementById('ci-settings');
     if (d) { d.remove(); return; }
-    d = document.createElement('div'); d.id = 'ci-fontdlg';
-    const row = (k, label) => {
+    d = document.createElement('div'); d.id = 'ci-settings';
+    const opt = (v, t, cur) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + t + '</option>';
+    const fontRow = (k, label) => {
       const c = S.fonts.compose[k];
-      return '<div class="r"><b>' + label + '</b><input data-k="' + k + '" data-f="family" list="ci-fonts" value="' + c.family + '">' +
-        '<input data-k="' + k + '" data-f="size" type="number" step="0.5" min="1" value="' + c.size + '"><span>pt</span>' +
-        '<input data-k="' + k + '" data-f="color" type="color" value="' + c.color + '"></div>';
+      return '<div class="row"><label>' + label + '</label><input type="text" data-k="' + k + '" data-f="family" list="ci-fonts" value="' + c.family + '">' +
+        '<input type="number" step="0.5" min="1" style="flex:0 0 70px" data-k="' + k + '" data-f="size" value="' + c.size + '"><span style="font-size:11px;color:#6e6a68">pt</span></div>';
     };
-    CI.setHTML(d, '<h3>Compose fonts</h3><p style="margin:0 0 8px;font-size:12px;color:#6e6a68">Defaults for new messages, replies and forwards.</p>' +
-      row('new', 'New mail') + row('reply', 'Reply') + row('forward', 'Forward') +
+    CI.setHTML(d,
+      '<h3>Settings</h3>' +
+      '<h4>Appearance</h4>' +
+      '<div class="row"><label>Theme</label><select data-set="theme">' + opt('light', 'Light', S.theme) + opt('dark', 'Dark', S.theme) + '</select></div>' +
+      '<div class="row"><label>Ribbon</label><select data-set="ribbonMode">' + opt('expanded', 'Expanded', S.ribbonMode) + opt('simplified', 'Simplified', S.ribbonMode) + opt('collapsed', 'Collapsed', S.ribbonMode) + '</select></div>' +
+      '<div class="row"><label>Message density</label><select data-set="density">' + opt('compact', 'Compact', S.density) + opt('standard', 'Standard', S.density) + opt('comfortable', 'Comfortable', S.density) + '</select></div>' +
+      '<div class="row"><label>Interface font size</label><input type="number" min="9" max="18" step="0.5" data-set="uiSize" value="' + S.fonts.ui.size + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
+      '<h4>Layout</h4>' +
+      '<div class="row"><label>Reading pane</label><select data-set="readingPane">' + opt('right', 'Right', S.readingPane) + opt('bottom', 'Bottom', S.readingPane) + opt('off', 'Hidden', S.readingPane) + '</select></div>' +
+      '<div class="row"><label>Folder pane width</label><input type="number" min="160" max="420" step="4" data-w="folder" value="' + S.widths.folder + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
+      '<div class="row"><label>Message list width</label><input type="number" min="280" max="900" step="4" data-w="list" value="' + S.widths.list + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
+      '<div class="row"><label>Sender avatars</label><input type="checkbox" data-b="showAvatars"' + (S.showAvatars === false ? '' : ' checked') + '></div>' +
+      '<div class="row"><label>Message previews</label><input type="checkbox" data-b="showPreviews"' + (S.showPreviews === false ? '' : ' checked') + '></div>' +
+      '<h4>Compose defaults</h4>' +
+      fontRow('new', 'New mail') + fontRow('reply', 'Reply') + fontRow('forward', 'Forward') +
       '<div class="pv" id="ci-pv">The quick brown fox jumps over the lazy dog. ذهب الولد إلى المدرسة 123</div>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end"><button id="ci-local">Load installed fonts</button><button id="ci-close">Close</button></div>');
-    document.body.appendChild(d); CI.fontDatalist();
+      '<div class="foot"><button id="ci-local">Load installed fonts</button><button id="ci-close">Close</button></div>');
+    document.body.appendChild(d);
+    CI.fontDatalist();
     const pv = () => { const c = S.fonts.compose.new; const el = d.querySelector('#ci-pv'); if (el) el.setAttribute('style', CI.styleFor(c)); };
     pv();
     d.addEventListener('change', e => {
-      const t = e.target; if (!t.dataset.k) return;
-      S.fonts.compose[t.dataset.k][t.dataset.f] = t.dataset.f === 'size' ? parseFloat(t.value) : t.value;
-      CI.saveSettings(); pv();
+      const t = e.target;
+      if (t.dataset.k) { S.fonts.compose[t.dataset.k][t.dataset.f] = t.dataset.f === 'size' ? parseFloat(t.value) : t.value; CI.saveSettings(); pv(); return; }
+      if (t.dataset.b) { S[t.dataset.b] = t.checked; CI.saveSettings(); return; }
+      if (t.dataset.w) { S.widths[t.dataset.w] = parseInt(t.value, 10) || S.widths[t.dataset.w]; CI.saveSettings(); return; }
+      if (t.dataset.set === 'uiSize') { S.fonts.ui.size = parseFloat(t.value) || 13; CI.saveSettings(); return; }
+      if (t.dataset.set) { S[t.dataset.set] = t.value; CI.saveSettings(); }
     });
     d.querySelector('#ci-close').onclick = () => d.remove();
     d.querySelector('#ci-local').onclick = async () => {
@@ -100,6 +123,7 @@
       } catch (e) { alert('Font list permission denied. Type a font name instead.'); }
     };
   };
+  CI.openFontDialog = CI.openSettings;
 
   /* ---------- global clicks ---------- */
   document.addEventListener('click', e => {
@@ -172,13 +196,21 @@
   CI.decorate = () => {
     // message avatars
     document.querySelectorAll(CI.SEL.row).forEach(r => {
-      if (r.querySelector('.ci-av')) return;
       const nm = ((r.querySelector('td.yX .zF, td.yX .yP, td.yX .bA4') || {}).textContent || '').trim();
-      const a = document.createElement('span'); a.className = 'ci-av';
+      const subj = ((r.querySelector('td.a4W .bog') || {}).textContent || '').trim();
+      const sig = nm + '|' + subj;
+      const old = r.querySelector('.ci-av');
+      if (old && old.dataset.sig === sig) return;
+      if (old) old.remove();
+      const a = document.createElement('span'); a.className = 'ci-av'; a.dataset.sig = sig;
       a.textContent = nm.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
       let h = 0; for (const c of nm) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       a.style.background = COLORS[h % COLORS.length];
       r.appendChild(a);
+    });
+    document.querySelectorAll(CI.SEL.row).forEach(r => {
+      const sel = r.classList.contains('x7') || r.classList.contains('aqw') || r.getAttribute('aria-selected') === 'true';
+      r.classList.toggle('ci-sel', sel);
     });
     // snippet: strip Gmail's leading " - " separator
     document.querySelectorAll(CI.SEL.row + ' .y2').forEach(y => {
@@ -224,6 +256,28 @@
   };
 
   /* ---------- Gmail leftovers ---------- */
+  /* When a composer is open the application ribbon becomes the compose ribbon. */
+  CI.setComposeMode = () => {
+    const host = document.getElementById('ci-ribbon');
+    if (!host) return;
+    const dlgs = [...document.querySelectorAll('.M9.ci-cw')].filter(d => d.getBoundingClientRect().width > 200);
+    const dlg = dlgs[dlgs.length - 1];
+    if (dlg) {
+      const rib = dlg.querySelector('.ci-cw-ribbon');
+      if (rib && rib.parentElement !== host) {
+        host.appendChild(rib);
+        if (CI.cw && CI.cw.layout) setTimeout(() => { try { CI.cw.layout(dlg); } catch (e) {} }, 60);
+      }
+      document.body.classList.add('ci-compose-mode');
+      document.documentElement.setAttribute('data-ci-compose', '1');
+      if (CI.cw && CI.cw.fit) setTimeout(() => { try { CI.cw.fit(dlg); } catch (e) {} }, 140);
+    } else {
+      document.body.classList.remove('ci-compose-mode');
+      document.documentElement.removeAttribute('data-ci-compose');
+      [...host.querySelectorAll('.ci-cw-ribbon')].forEach(n => n.remove());
+    }
+  };
+
   CI.tidy = () => {
     // Gmail's minimized/docked composers must not float over our workspace.
     document.querySelectorAll('.M9:not(.ci-cw)').forEach(d => {
@@ -240,6 +294,7 @@
     CI.syncComposeHit();
     CI.applyGrouping();
     CI.updateEmpty();
+    CI.setComposeMode();
     CI.tidy();
     document.querySelectorAll(CI.SEL.composeDialog).forEach(CI.applyComposeDefaults);
     if (CI.cw && CI.cw.start) CI.cw.start();
