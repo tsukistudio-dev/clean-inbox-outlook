@@ -102,7 +102,9 @@ tr.ci-grp td::before{content:'';position:absolute;left:14px;top:14px;width:6px;h
 #ci-restore{position:fixed;top:8px;left:50%;z-index:9999;padding:6px 12px}
 tr.ci-grp td{border:0}
 .ci-fb{background:none;border:0;border-radius:4px;padding:3px 9px;color:var(--ci-fg);font:inherit;cursor:pointer}.ci-fb:hover{background:var(--ci-hover)}
-body.ci-on .aic{display:none!important}
+/* Keep Gmail's compose-button wrapper in the layout (zero size) so the button inside it
+   still has a box: Gmail only opens compose from a trusted click on that button. */
+body.ci-on .aic{display:block!important;position:absolute!important;top:0;left:0;width:0!important;height:0!important;overflow:visible!important}
 /* Gmail's own compose button stays in the page as an invisible click target on top of ours:
    Gmail only opens a composer from a trusted click, so our button must not swallow it. */
 body.ci-on [gh=cm]{display:block!important;position:fixed!important;opacity:0!important;margin:0!important;padding:0!important;pointer-events:auto!important;z-index:2147483001!important;overflow:hidden!important}
