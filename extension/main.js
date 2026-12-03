@@ -261,7 +261,7 @@
       if (y.dataset.ciSnip !== t) y.dataset.ciSnip = t;
     });
     // folder names
-    const REN = { Inbox: 'Inbox', Starred: 'Favorites', Sent: 'Sent Items', Drafts: 'Drafts', Spam: 'Junk Email', Trash: 'Deleted Items', 'All Mail': 'Archive', Scheduled: 'Scheduled', Snoozed: 'Snoozed' };
+    const REN = { Inbox: 'Inbox', Starred: 'Favorites', Sent: 'Sent Items', Drafts: 'Drafts', Spam: 'Junk Email', Trash: 'Deleted Items', Bin: 'Deleted Items', 'All Mail': 'Archive', Scheduled: 'Scheduled', Snoozed: 'Snoozed' };
     document.querySelectorAll('div[role=navigation] a').forEach(a => {
       const raw = (a.textContent || '').replace(/[0-9]/g, '').trim();
       const want = REN[raw];
@@ -277,12 +277,36 @@
       }
       // folder icon
       const label = a.dataset.ciName || raw;
+      // Gmail-only rows (Important view, label management): hide the whole row, not just the link
+      if (/^#(imp|subscriptions|settings\/labels)$/.test((a.getAttribute('href') || '').replace(/^.*?(?=#)/, '')) || a.classList.contains('CK')) {
+        const row = a.closest('div.TO') || a.closest('.nU, .CL') || a.parentElement;
+        if (row && row.style.display !== 'none') row.style.display = 'none';
+        return;
+      }
       if (!a.querySelector('.ci-folder-ico')) {
         let ico = null;
         for (const [re, name] of CI.FOLDER_ICONS) { if (re.test(label)) { ico = name; break; } }
         if (ico) { const s = document.createElement('span'); s.className = 'ci-folder-ico'; CI.setHTML(s, CI.icon(ico)); a.insertBefore(s, a.firstChild); }
       }
     });
+  };
+
+  /* ---------- folder list: expand Gmail's "More" once so the Outlook folders are visible ---------- */
+  CI.expandFolders = () => {
+    const nav = document.querySelector('div[role=navigation]');
+    if (!nav) return;
+    if (nav.querySelector('a[href$="#trash"]')) { nav.classList.add('ci-folders-expanded'); return; }
+    const more = nav.querySelector('.J-Ke.n4.ah9');
+    if (!more) return;
+    const r0 = more.getBoundingClientRect();
+    const r = (r0.width && r0.height) ? r0 : more.parentElement.getBoundingClientRect();
+    const opt = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 0 };
+    more.dispatchEvent(new PointerEvent('pointerdown', opt));
+    more.dispatchEvent(new MouseEvent('mousedown', opt));
+    more.dispatchEvent(new PointerEvent('pointerup', opt));
+    more.dispatchEvent(new MouseEvent('mouseup', opt));
+    more.dispatchEvent(new MouseEvent('click', opt));
+    setTimeout(() => { if (nav.querySelector('a[href$="#trash"]')) nav.classList.add('ci-folders-expanded'); }, 600);
   };
 
   /* ---------- reading-pane empty state ---------- */
@@ -340,6 +364,7 @@
   let pending = false;
   const scan = () => {
     pending = false;
+    CI.expandFolders();
     CI.decorate();
     CI.syncComposeHit();
     CI.applyGrouping();
@@ -368,6 +393,7 @@
 
   CI.buildChrome();
   CI.bindFolderDivider();
+  CI.expandFolders();
   CI.decorate();
   CI.syncComposeHit();
   CI.applySettings();
