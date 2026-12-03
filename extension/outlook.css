@@ -403,7 +403,15 @@ html[data-ci-theme=dark] body.ci-on div[role=navigation] .J-Ke.n4.ah9 span,
 html[data-ci-theme=dark] body.ci-on div[role=navigation] .aAw,
 html[data-ci-theme=dark] body.ci-on div[role=navigation] .aAv{color:var(--ci-fg-3)!important}
 body.ci-on div[role=navigation] .aAw,body.ci-on div[role=navigation] .aAv{font-size:var(--ci-fs-xs)!important;font-weight:600!important;letter-spacing:.02em}
+/* the folder list stays expanded (Archive / Junk Email / Deleted Items visible), so Gmail's More/Less toggle goes */
+body.ci-on div[role=navigation].ci-folders-expanded .J-Ke.n4.ah9{display:none!important}
+body.ci-on div[role=navigation].ci-folders-expanded div.n6{display:none!important}
+/* Gmail-only rows that Outlook does not have: the Important view and the label management actions */
+body.ci-on div[role=navigation] a[href$="#imp"],
+body.ci-on div[role=navigation] a.CK{display:none!important}
 body.ci-on div[role=navigation] .qj{display:none!important}
+/* Gmail's "Create new label" plus button in the Labels heading */
+body.ci-on div[role=navigation] div[aria-label="Create new label"]{display:none!important}
 body.ci-on div[role=navigation] .TN{display:flex;align-items:center;gap:0;padding:0!important;min-height:30px}
 /* Gmail forces 240px min-width on the row wrapper, which pushes the unread count outside the pane */
 body.ci-on div[role=navigation] .wT{min-width:0!important;width:100%!important;max-width:100%!important}
