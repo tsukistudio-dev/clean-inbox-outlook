@@ -196,7 +196,9 @@
   CI.decorate = () => {
     // message avatars
     document.querySelectorAll(CI.SEL.row).forEach(r => {
-      const nm = ((r.querySelector('td.yX .zF, td.yX .yP, td.yX .bA4') || {}).textContent || '').trim();
+      let nm = ((r.querySelector('td.yX .zF, td.yX .yP, td.yX .bA4') || {}).textContent || '').trim();
+      if (!nm) { const cell = r.querySelector('td.yX'); nm = (cell ? (cell.innerText || cell.textContent || '') : '').trim(); }
+      nm = nm.replace(/^to:\s*/i, '').trim();
       const subj = ((r.querySelector('td.a4W .bog') || {}).textContent || '').trim();
       const sig = nm + '|' + subj;
       const old = r.querySelector('.ci-av');
@@ -244,15 +246,22 @@
 
   /* ---------- reading-pane empty state ---------- */
   CI.updateEmpty = () => {
-    const panes = [...document.querySelectorAll('div.Nu.S3.aZ6')];
-    const pane = panes[0];
-    if (!pane) return;
-    const hasMsg = !!pane.querySelector('div.a3s, .adn, .ii.gt, div[data-message-id]');
+    // Gmail keeps one reading pane per mailbox view; only the visible one matters.
+    const panes = [...document.querySelectorAll('div.Nu.S3.aZ6')].filter(p => p.getBoundingClientRect().width > 40);
+    if (!panes.length) return;
     const composing = !!document.querySelector('.M9.ci-cw');
-    const empty = !hasMsg && !composing && CI.settings.readingPane !== 'off';
-    let node = pane.querySelector('#ci-empty');
-    if (!node) { node = CI.emptyNode(); pane.appendChild(node); }
-    pane.classList.toggle('ci-isempty', empty);
+    panes.forEach(pane => {
+      const hasMsg = !!pane.querySelector('h2') || !!pane.querySelector('div.a3s, .adn, .ii.gt');
+      const empty = !hasMsg && !composing && CI.settings.readingPane !== 'off';
+      let node = pane.querySelector('#ci-empty');
+      if (!node) { node = CI.emptyNode(); pane.appendChild(node); }
+      pane.classList.toggle('ci-isempty', empty);
+    });
+    document.querySelectorAll('div.Nu.S3.aZ6').forEach(p => {
+      if (panes.includes(p)) return;
+      const n = p.querySelector('#ci-empty'); if (n) n.remove();
+      p.classList.remove('ci-isempty');
+    });
   };
 
   /* ---------- Gmail leftovers ---------- */
