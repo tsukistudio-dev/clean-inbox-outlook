@@ -10,6 +10,7 @@ CI.DEFAULTS = {
   showAvatars: true,
   showPreviews: true,
   ribbonTab: 'home',
+  autoWidths: true,          // pane widths follow the window until the user drags a divider
   widths: {folder: 216, list: 360},
   signature: {text: '', enabled: true, onNew: true, onReply: false},
   fonts: {
