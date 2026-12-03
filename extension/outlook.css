@@ -263,7 +263,8 @@ body.ci-on .M9.ci-cw .aoI{width:100%!important;min-width:0!important;max-width:1
 body.ci-on .M9.ci-cw .aoP.aoC{width:100%!important;min-width:0!important;display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;border:0!important;background:var(--ci-surface)!important}
 body.ci-on .M9.ci-cw .aoP.aoC>tbody{display:flex!important;flex-direction:column;width:100%!important;min-height:0;flex:1 1 auto}
 body.ci-on .M9.ci-cw .aoP.aoC>tbody>tr{display:flex!important;flex-direction:column;width:100%!important;min-height:0}
-body.ci-on .M9.ci-cw .aoP.aoC td{display:block!important;width:100%!important;padding:0!important;border:0!important}
+body.ci-on .M9.ci-cw .aoP.aoC>tbody>tr>td{display:block!important;width:100%!important;padding:0!important;border:0!important}
+body.ci-on .M9.ci-cw .fX.aiL table{background:transparent!important}
 /* top bar: send + tools */
 .ci-cw-top{display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;border-bottom:1px solid var(--ci-stroke);background:var(--ci-surface);flex:none}
 .ci-cw-send{display:inline-flex;height:32px}
@@ -420,7 +421,10 @@ body.ci-on .M9.ci-cw .aoD.hl{display:flex!important;flex-wrap:nowrap!important;a
 body.ci-on .M9.ci-cw .aoD .oL.aDm{white-space:nowrap;color:var(--ci-fg-3)!important;font-size:var(--ci-fs)!important;padding:0 4px;flex:none}
 body.ci-on .M9.ci-cw .aoD .bgW{flex:1 1 auto;min-width:0;display:flex;align-items:center}
 body.ci-on .M9.ci-cw .aoD [contenteditable=true]{flex:1 1 auto;min-width:80px;font-size:var(--ci-fs)!important;color:var(--ci-fg)!important;outline:0}
-body.ci-on .M9.ci-cw .aoI table,body.ci-on .M9.ci-cw .aoI td{width:100%!important;max-width:100%!important;box-sizing:border-box}
+body.ci-on .M9.ci-cw .aoI table:not(.GS),body.ci-on .M9.ci-cw .aoI td:not(.ok):not(.eV){width:100%!important;max-width:100%!important;box-sizing:border-box}
+body.ci-on .M9.ci-cw .aoI .GS td.ok{flex:0 0 auto!important;width:auto!important;padding:0 6px 0 0!important}
+body.ci-on .M9.ci-cw .aoI .GS td.eV{flex:1 1 auto!important;width:auto!important;min-width:0!important}
+body.ci-on .M9.ci-cw .aoI .GS td{width:auto!important;max-width:100%!important;box-sizing:border-box}
 body.ci-on .M9.ci-cw .aoI>div,body.ci-on .M9.ci-cw .aoP{width:100%!important;max-width:100%!important}
 .ci-cw-fam{width:112px!important}
 .ci-cw-size{width:48px!important}
@@ -542,3 +546,115 @@ body.ci-on tr.zA.ci-grp-start::before{content:attr(data-ci-group);position:absol
 body.ci-on tr.zA.ci-grp-start::after{content:'';position:absolute;left:12px;top:-19px;width:6px;height:6px;
   border-right:1.5px solid var(--ci-fg-3);border-bottom:1.5px solid var(--ci-fg-3);transform:rotate(45deg)}
 body.ci-on tr.ci-grp{display:none!important}
+
+/* ============ 29. Other mailbox views (Sent, Drafts, labels) ============ */
+/* Gmail's search-filter chip bar doubles as the header in Sent/Drafts/labels: keep the
+   count and paging, drop the chips, so our list keeps a header everywhere. */
+body.ci-on .G-atb.PY .a5C,body.ci-on .G-atb.PY .G6{display:none!important}
+/* a row label chip ("Inbox") must not add a fourth line in Sent/Drafts */
+body.ci-on tr.zA td.a4W .yW,body.ci-on tr.zA td.a4W .at{display:none!important}
+/* Sent/Drafts rows put the recipient in td.yX as "To: me"; keep it on one line */
+body.ci-on tr.zA td.yX .yW{display:inline-flex!important;align-items:center!important;gap:3px!important;white-space:nowrap!important;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+body.ci-on tr.zA td.yX .yW *{white-space:nowrap!important}
+
+/* ============ 30. Dark theme: reading pane, message body, composer ============ */
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .nH,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .nH .nH,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .ii.gt,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .gs,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aeF{background-color:var(--ci-surface)!important;color:var(--ci-fg)!important}
+/* HTML mail keeps its own background and text colours: forcing our ramp on it produced
+   white text on the sender's white card. Plain-text messages get the dark surface. */
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s{background-color:#ffffff!important;color:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s:not(:has(*)){background-color:var(--ci-surface)!important;color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s pre,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s pre *{color:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .gmail_quote,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .gmail_attr,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 blockquote,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 blockquote *{color:var(--ci-fg-2)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 blockquote{border-left:2px solid var(--ci-stroke-strong)!important;margin-left:0!important;padding-left:10px!important}
+/* header block above the message */
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .ha,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .ha *,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 h2{background-color:transparent!important;color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .ajA,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aQH,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aZo,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aV3{background-color:var(--ci-surface-2)!important;border-color:var(--ci-stroke)!important;color:var(--ci-fg)!important}
+/* composer */
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoI,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoP.aoC{background-color:var(--ci-surface)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div[aria-label="Message Body"],
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div[aria-label="Message Body"] *{background-color:transparent!important;color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoD,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoT,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw input{background-color:transparent!important;color:var(--ci-fg)!important;border-color:var(--ci-stroke)!important}
+html[data-ci-theme=dark] body.ci-on #ci-ribbon>.ci-cw-ribbon .ci-cw-panel{background:var(--ci-surface-2)}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-top{background:var(--ci-surface)!important;border-bottom-color:var(--ci-stroke)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn *,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .kv,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .gE,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .yP,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .zF,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .bA4,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .g2,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .yW{color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .y2,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .kv .y2{color:var(--ci-fg-2)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 button,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 [role=button],
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .acZ,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .acX,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 td.bAm,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 table.acZ{background-color:transparent!important;color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .acZ{background-color:var(--ci-surface)!important}
+html[data-ci-theme=dark] body.ci-on .nH,
+html[data-ci-theme=dark] body.ci-on .nH .nH,
+html[data-ci-theme=dark] body.ci-on .nr.wR,
+html[data-ci-theme=dark] body.ci-on .nH.btDi4d,
+html[data-ci-theme=dark] body.ci-on div[role=main] .nH{background-color:var(--ci-surface)!important;color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on .nH .nr.wR *{color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoP,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoP *,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aZ6,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aZ6 *{background-color:transparent!important;border-color:var(--ci-stroke)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoP,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoP *{color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw{background-color:var(--ci-surface)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-top,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-ribbon,
+html[data-ci-theme=dark] body.ci-on #ci-ribbon>.ci-cw-ribbon .ci-cw-panel{background-color:var(--ci-surface-2)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-sendmain{background-color:var(--ci-accent)!important;color:var(--ci-on-accent)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-sendmore{background-color:var(--ci-accent-hover)!important;color:var(--ci-on-accent)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-rb:hover,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-tab[aria-selected=true]{background-color:var(--ci-hover)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div[aria-label="Message Body"]{background-color:var(--ci-surface)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw input,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw textarea{color:var(--ci-fg)!important;caret-color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoD .vR,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoD .afV,
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoD span[email],
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoD .bgW span{background-color:var(--ci-surface-3)!important;color:var(--ci-fg)!important;border-radius:10px!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoD .bgW{color:var(--ci-fg)!important}
+
+
+/* ============ 32. Dark theme text ramp for everything outside the message body ============ */
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6{color:var(--ci-fg)}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 *:not(.a3s):not(.a3s *):not(svg):not(svg *){color:inherit!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .y2,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .kv .y2,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .g2{color:var(--ci-fg-2)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .gE,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .yP,
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .adn .zF{color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 svg *{fill:currentColor}
+/* final say on dark message body: HTML mail renders on its own light card, so text must stay dark */
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s{color:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s *:not(a):not(a *){color:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s:not(:has(*)){color:var(--ci-fg)!important}
