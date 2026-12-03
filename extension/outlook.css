@@ -226,8 +226,9 @@ tr.ci-grp td::before{content:'';position:absolute;left:6px;top:17px;width:5px;he
 
 /* ============ 10. Reading pane ============ */
 body.ci-on div.Nu.S3.aZ6{font-size:var(--ci-fs);color:var(--ci-fg)}
-body.ci-on div.Nu.S3.aZ6 .a3s{max-width:100%!important;overflow-x:hidden!important;overflow-wrap:anywhere;word-break:break-word;font-size:var(--ci-fs)!important;color:var(--ci-fg)!important}
-body.ci-on div.Nu.S3.aZ6 .a3s *{max-width:100%!important;box-sizing:border-box}
+body.ci-on div.Nu.S3.aZ6 .a3s{max-width:100%!important;font-size:var(--ci-fs)!important;color:var(--ci-fg)!important}
+body.ci-on div.Nu.S3.aZ6 .a3s a{word-break:break-word}
+body.ci-on div.Nu.S3.aZ6 .a3s *{box-sizing:border-box}
 body.ci-on div.Nu.S3.aZ6 .a3s img{height:auto!important}
 body.ci-on div.Nu.S3.aZ6 .a3s table{max-width:100%!important}
 body.ci-on div.Nu.S3.aZ6 h2.hP{font-family:var(--ci-font)!important;font-size:20px!important;line-height:1.3!important;font-weight:600!important;color:var(--ci-fg)!important;padding:0!important;margin:0!important}
