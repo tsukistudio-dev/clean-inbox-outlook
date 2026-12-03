@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Clean Inbox for Gmail",
   "short_name": "Clean Inbox",
-  "version": "3.5.1",
+  "version": "3.5.2",
   "description": "New Outlook-style Gmail: folders, reading pane, and a full composition workspace.",
   "permissions": [
     "storage"
