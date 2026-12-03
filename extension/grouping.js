@@ -33,6 +33,6 @@ CI.applyGrouping = (now) => {
     const d = CI.rowDate(row, now); if (!d) return;
     const g = CI.groupOf(d, now); if (g === last) return; last = g;
     const tr = document.createElement('tr'); tr.className = 'ci-grp'; tr.setAttribute('role', 'presentation');
-    tr.innerHTML = `<td colspan="20">${g}</td>`; row.parentNode.insertBefore(tr, row);
+    const td = document.createElement('td'); td.colSpan = 20; td.textContent = g; tr.appendChild(td); row.parentNode.insertBefore(tr, row);
   });
 };
