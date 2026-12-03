@@ -26,13 +26,16 @@ CI.rowDate = (row, now) => {
 };
 CI.applyGrouping = (now) => {
   now = now || new Date();
+  // Gmail's list is a table whose row order its click handling depends on. Never insert
+  // rows here: mark the first row of each date group and let CSS draw the label.
   document.querySelectorAll('tr.ci-grp').forEach(e => e.remove());
+  document.querySelectorAll('tr.ci-grp-start').forEach(r => { r.classList.remove('ci-grp-start'); r.removeAttribute('data-ci-group'); });
   if (!CI.settings.enabled || !CI.settings.grouping) return;
   let last = null;
   document.querySelectorAll(CI.SEL.row).forEach(row => {
     const d = CI.rowDate(row, now); if (!d) return;
     const g = CI.groupOf(d, now); if (g === last) return; last = g;
-    const tr = document.createElement('tr'); tr.className = 'ci-grp'; tr.setAttribute('role', 'presentation');
-    const td = document.createElement('td'); td.colSpan = 20; td.textContent = g; tr.appendChild(td); row.parentNode.insertBefore(tr, row);
+    row.classList.add('ci-grp-start');
+    row.setAttribute('data-ci-group', g);
   });
 };
