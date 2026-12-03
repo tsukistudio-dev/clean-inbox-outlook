@@ -105,6 +105,8 @@ html[data-ci-ribbon=collapsed] #ci-tabs{height:calc(var(--ci-appbar-h) - var(--c
 .ci-tb[data-cmd=reply],.ci-tb[data-cmd=replyAll],.ci-tb[data-cmd=forward]{color:var(--ci-accent)}
 .ci-tb[data-cmd=delete]:hover{color:var(--ci-danger)}
 .ci-tb.ci-unavail{opacity:.35}
+.ci-tb:disabled{opacity:.38;cursor:default;background:none!important}
+.ci-tb:disabled:hover{background:none!important;color:var(--ci-fg-2)}
 .ci-split{display:inline-flex;height:32px;margin-right:4px}
 .ci-new{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;background:var(--ci-accent);color:var(--ci-on-accent)!important;
   border-radius:var(--ci-r) 0 0 var(--ci-r);font-weight:600;font-size:var(--ci-fs);white-space:nowrap;flex:none}
