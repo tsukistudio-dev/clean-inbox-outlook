@@ -88,7 +88,7 @@ CI.cw.P = {
   signature: 'M3 15c3 0 3-8 6-8s2 6 4 6 2-3 4-3M4 18h12', emoji: 'M10 17a7 7 0 100-14 7 7 0 000 14zM7 9h.01M13 9h.01M7 12a4 3 0 006 0',
   hr: 'M3 10h14M6 6h8M6 14h8', drive: 'M7 3h6l4 7-3 6H6L3 10z', schedule: 'M10 17a7 7 0 100-14 7 7 0 000 14zM10 6v4l3 2',
   lock: 'M6 9V7a4 4 0 018 0v2M4 9h12v8H4z', send: 'M3 10l14-6-4 14-3-5z', popout: 'M11 4h5v5M16 4l-6 6M8 5H4v11h11v-4',
-  discard: 'M5 7h10M8 7V4h4v3M7 7l1 11h4l1-11', chev: 'M6 8l4 4 4-4', font: 'M5 16l4-11 4 11M6.5 12h5',
+  discard: 'M5 7h10M8 7V4h4v3M7 7l1 11h4l1-11', expand: 'M4 8V4h4M16 12v4h-4M4 4l5 5M16 16l-5-5', chev: 'M6 8l4 4 4-4', font: 'M5 16l4-11 4 11M6.5 12h5',
   more: 'M5 10h.01M10 10h.01M15 10h.01'
 };
 CI.cwIcon = (name) => '<svg class="ci-i" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (CI.cw.P[name] || CI.cw.P.more) + '"/></svg>';
@@ -210,10 +210,36 @@ CI.cw.cmd = {
     }
     inp.click();
   },
-  popout: (dlg) => {
+  expand: (dlg) => {
     dlg.classList.toggle('ci-cw-expand');
     CI.cw.layout(dlg);
     setTimeout(() => CI.cw.layout(dlg), 120);
+  },
+  popoutWindow: (dlg) => {
+    const addr = new Set();
+    dlg.querySelectorAll('[email]').forEach(e => { const v = e.getAttribute('email'); if (v && v.indexOf('@') > 0) addr.add(v); });
+    dlg.querySelectorAll('[data-hovercard-id]').forEach(e => { const v = e.getAttribute('data-hovercard-id'); if (v && v.indexOf('@') > 0) addr.add(v); });
+    dlg.querySelectorAll('.vR, .afV, .aoD span[title], .fX.aiL span[title]').forEach(e => {
+      const t = (e.getAttribute('title') || '') + ' ' + (e.textContent || '');
+      const m = t.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/);
+      if (m) addr.add(m[0]);
+    });
+    const to = [...addr].join(',');
+    const suEl = dlg.querySelector('input[name=subjectbox]');
+    const ed = dlg.querySelector('.Am.Al.editable') || dlg.querySelector('[contenteditable=true][role=textbox]') || dlg.querySelector('[contenteditable=true]');
+    const su = suEl ? suEl.value : '';
+    let body = ed ? String(ed.innerText || '').trim() : '';
+    const sig = (CI.cw.SIG && CI.cw.SIG().enabled) ? String(CI.cw.SIG().text || '').trim() : '';
+    if (sig && body.indexOf(sig) === 0) body = body.slice(sig.length).trim();
+    const q = [];
+    if (to) q.push('to=' + encodeURIComponent(to));
+    if (su) q.push('su=' + encodeURIComponent(su));
+    if (body) q.push('body=' + encodeURIComponent(body));
+    const url = 'https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1' + (q.length ? '&' + q.join('&') : '');
+    const w = window.open(url, '_blank', 'width=1100,height=780');
+    if (!w) { CI.cw.toast(dlg, 'The browser blocked the new window. Allow pop-ups for Gmail and try again.'); return; }
+    if (!to && !su && !body) setTimeout(() => { try { CI.cw.cmd.discard(dlg); } catch (e) {} }, 900);
+    else CI.cw.toast(dlg, 'Copied into a new window. This draft stays open.');
   },
   discard: (dlg) => { const b = CI.cw.find(dlg, 'Discard draft'); if (!CI.cw.pressSeq(b)) CI.cw.press(b); },
   send: async (dlg) => {
@@ -472,7 +498,7 @@ CI.cw.build = (dlg) => {
     more.dataset.cmd = 'schedule';
     send.append(main, more);
     const tools = CI.cw.mk('div', 'ci-cw-tools');
-    tools.append(CI.cw.ib('discard', 'Discard draft', 'discard'), CI.cw.ib('popout', 'Expand to full window', 'popout'));
+    tools.append(CI.cw.ib('discard', 'Discard draft', 'discard'), CI.cw.ib('expand', 'Expand to full window', 'expand'), CI.cw.ib('popout', 'Open in a new window', 'popoutWindow'));
     top.append(send, tools);
 
     const tabs = CI.cw.mk('div', 'ci-cw-tabs');
