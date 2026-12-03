@@ -195,7 +195,7 @@ CI.cw.cmd = {
           try { document.execCommand('insertImage', false, String(fr.result)); } catch (e) { CI.cw.toast(dlg, 'Gmail refused the picture.'); return; }
           CI.cw.touch(dlg);
           // Gmail drops inline data: images on send, so attach the file too - the recipient gets it.
-          const gfile = dlg.querySelector('input[type=file]');
+          const gfile = dlg.querySelector('input[name=Filedata]') || dlg.querySelector('input[type=file]');
           if (gfile) {
             try {
               const dt = new DataTransfer(); dt.items.add(f); gfile.files = dt.files;
