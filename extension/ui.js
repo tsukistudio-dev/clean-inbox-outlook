@@ -51,7 +51,7 @@ CI.RIBBON = {
     { id: 'delete', label: 'Delete', pri: 1, items: [['delete', 'del', 'Delete (Del)'], ['archive', 'archive', 'Archive'], ['spam', 'junk', 'Junk']] },
     { id: 'respond', label: 'Respond', pri: 1, items: [['reply', 'reply', 'Reply (R)'], ['replyAll', 'replyAll', 'Reply all (A)'], ['forward', 'forward', 'Forward (F)']] },
     { id: 'move', label: 'Move', pri: 3, items: [['moveTo', 'move', 'Move to']] },
-    { id: 'tags', label: 'Tags', pri: 2, items: [['unread', 'unread', 'Read / Unread'], ['labels', 'labels', 'Categorize'], ['star', 'flag', 'Flag'], ['snooze', 'snooze', 'Snooze']] },
+    { id: 'tags', label: 'Tags', pri: 2, items: [['unread', 'unread', 'Read / Unread'], ['star', 'flag', 'Flag'], ['snooze', 'snooze', 'Snooze']] },
     { id: 'find', label: 'Find', pri: 7, items: [['find', 'search', 'Search (Ctrl+E)']] },
     { id: 'view', label: 'View', pri: 4, items: [['print', 'print', 'Print'], ['refresh', 'refresh', 'Refresh']] }
   ],
@@ -145,6 +145,7 @@ CI.renderRibbon = () => {
   body.querySelectorAll('select[data-set]').forEach(sel => { sel.value = s[sel.dataset.set]; });
   document.querySelectorAll('#ci-tabs .ci-tab').forEach(b => b.classList.toggle('ci-active', b.dataset.tab === (s.ribbonTab || 'home')));
   CI.fitRibbon();
+  if (CI.syncCmdState) CI.syncCmdState();
 };
 
 /* Hide the least important groups first when the ribbon runs out of width. */
