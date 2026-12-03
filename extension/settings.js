@@ -2,16 +2,18 @@ window.CI = window.CI || {};
 CI.DEFAULTS = {
   enabled: true,
   theme: 'light',
-  density: 'comfortable',
+  density: 'standard',
   grouping: true,
   readingPane: 'right',      // right | bottom | off
   folderPaneCollapsed: false,
-  ribbonMode: 'full',        // full | simplified | collapsed
+  ribbonMode: 'expanded',    // expanded | simplified | collapsed
+  showAvatars: true,
+  showPreviews: true,
   ribbonTab: 'home',
-  widths: {folder: 256, list: 380},
+  widths: {folder: 216, list: 360},
   signature: {text: '', enabled: true, onNew: true, onReply: false},
   fonts: {
-    ui: {family: 'Segoe UI', size: 10.5},
+    ui: {family: 'Segoe UI', size: 13},
     list: {family: '', size: 0},
     compose: {
       new:     {family: 'Calibri', size: 11, color: '#000000'},
@@ -21,7 +23,7 @@ CI.DEFAULTS = {
   }
 };
 CI.settings = JSON.parse(JSON.stringify(CI.DEFAULTS));
-CI.SETTINGS_VERSION = 4;
+CI.SETTINGS_VERSION = 5;
 const hasStore = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
 function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = merge(a[k] || {}, b[k]); } else a[k] = b[k]; } return a; }
 CI.loadSettings = () => new Promise(res => {
@@ -30,8 +32,9 @@ CI.loadSettings = () => new Promise(res => {
     if (r.ci_settings) merge(CI.settings, r.ci_settings);
     // v4: the shell was rebuilt around a wider list pane; move old default widths over.
     if (!CI.settings.v || CI.settings.v < CI.SETTINGS_VERSION) {
-      if (CI.settings.widths && (CI.settings.widths.list || 0) < 460) CI.settings.widths.list = 520;
-      if (CI.settings.widths && (CI.settings.widths.folder || 0) < 220) CI.settings.widths.folder = 248;
+      // v5: Outlook-like proportions - reading pane is the largest region.
+      CI.settings.widths = { folder: 216, list: 360 };
+      if (CI.settings.density === 'comfortable') CI.settings.density = 'standard';
       CI.settings.v = CI.SETTINGS_VERSION;
     }
     res(CI.settings);
