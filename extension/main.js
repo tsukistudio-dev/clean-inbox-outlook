@@ -33,7 +33,7 @@
       { cmd: 'compose', icon: 'compose', label: 'New mail' },
       { cmd: 'composePopout', icon: 'mailopen', label: 'New mail in a separate window' }
     ]),
-    composePopout: () => { CI.click(CI.gmailButton(CI.SEL.buttons.compose)); setTimeout(() => { const d = document.querySelector('.M9.ci-cw'); if (d) CI.cw.cmd.popout(d); }, 900); },
+    composePopout: () => { window.open('https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1', '_blank', 'width=1100,height=780'); },
     settings: () => CI.openFontDialog(),
     fontDialog: () => CI.openFontDialog(),
     help: (btn) => CI.menu(btn, [
@@ -92,7 +92,7 @@
       '<div class="row"><label>Message density</label><select data-set="density">' + opt('compact', 'Compact', S.density) + opt('standard', 'Standard', S.density) + opt('comfortable', 'Comfortable', S.density) + '</select></div>' +
       '<div class="row"><label>Interface font size</label><input type="number" min="9" max="18" step="0.5" data-set="uiSize" value="' + S.fonts.ui.size + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
       '<h4>Layout</h4>' +
-      '<div class="row"><label>Reading pane</label><select data-set="readingPane">' + opt('right', 'Right', S.readingPane) + opt('bottom', 'Bottom', S.readingPane) + opt('off', 'Hidden', S.readingPane) + '</select></div>' +
+      '<div class="row"><label>Reading pane</label><select data-set="readingPane">' + opt('right', 'Right', S.readingPane) + opt('bottom', 'Bottom', S.readingPane) + '</select></div>' +
       '<div class="row"><label>Folder pane width</label><input type="number" min="160" max="420" step="4" data-w="folder" value="' + S.widths.folder + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
       '<div class="row"><label>Message list width</label><input type="number" min="280" max="900" step="4" data-w="list" value="' + S.widths.list + '"><span style="font-size:11px;color:#6e6a68">px</span></div>' +
       '<div class="row"><label>Sender avatars</label><input type="checkbox" data-b="showAvatars"' + (S.showAvatars === false ? '' : ' checked') + '></div>' +
@@ -129,6 +129,8 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-cmd]');
     if (b) {
+      const rib = document.getElementById('ci-ribbon');
+      if (rib && S.ribbonMode === 'collapsed' && rib.classList.contains('ci-peek') && b.closest('#ci-body')) setTimeout(() => rib.classList.remove('ci-peek'), 180);
       const fn = cmd[b.dataset.cmd];
       if (fn) { e.preventDefault(); return fn(b, e); }
       const names = CI.SEL.buttons[b.dataset.cmd];
@@ -140,13 +142,28 @@
       }
     }
     const t = e.target.closest('#ci-tabs [data-tab]');
-    if (t) { S.ribbonTab = t.dataset.tab; CI.saveSettings(); }
+    if (t) {
+      const same = (S.ribbonTab || 'home') === t.dataset.tab;
+      S.ribbonTab = t.dataset.tab; CI.saveSettings();
+      const rib = document.getElementById('ci-ribbon');
+      if (rib && S.ribbonMode === 'collapsed') {
+        const peek = rib.classList.contains('ci-peek');
+        rib.classList.toggle('ci-peek', same ? !peek : true);
+      }
+    }
+    // any click outside the ribbon dismisses a collapsed-mode peek
+    const rp = document.getElementById('ci-ribbon');
+    if (rp && rp.classList.contains('ci-peek') && !e.target.closest('#ci-ribbon')) rp.classList.remove('ci-peek');
   });
   document.addEventListener('change', e => {
     const s = e.target.closest('select[data-set]');
     if (s) { S[s.dataset.set] = s.value; CI.saveSettings(); }
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const rp = document.getElementById('ci-ribbon');
+      if (rp && rp.classList.contains('ci-peek')) rp.classList.remove('ci-peek');
+    }
     if (e.target.id === 'ci-q' && e.key === 'Enter') {
       const g = document.querySelector('input[name="q"]');
       if (g) {
