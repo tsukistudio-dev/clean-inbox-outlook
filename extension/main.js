@@ -15,8 +15,8 @@
     body.classList.toggle('ci-nofolders', !!S.folderPaneCollapsed);
     const fs = (S.fonts && S.fonts.ui && S.fonts.ui.size) || 13;
     root.style.setProperty('--ci-fs', fs + 'px');
-    root.style.setProperty('--ci-fs-sm', Math.max(9, fs - 1) + 'px');
-    root.style.setProperty('--ci-fs-xs', Math.max(8, fs - 2) + 'px');
+    root.style.setProperty('--ci-fs-sm', Math.max(11, fs - 1) + 'px');
+    root.style.setProperty('--ci-fs-xs', Math.max(10.5, fs - 2) + 'px');
     root.style.setProperty('--ci-folder-w', S.widths.folder + 'px');
     root.style.setProperty('--ci-list-w', S.widths.list + 'px');
     CI.renderRibbon();
