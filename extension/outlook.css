@@ -200,6 +200,8 @@ body.ci-on tr.zA>td.yX .afn{font-size:0!important}
 body.ci-on tr.zA>td.yX .afn span,body.ci-on tr.zA>td.yX .afn .bA4{font-size:var(--ci-fs)!important}
 body.ci-on tr.zA.zE>td.yX{font-weight:700}
 body.ci-on tr.zA .bx0{display:none!important}
+/* source-folder label line Gmail adds in Sent / All Mail: hide it so rows keep one height */
+body.ci-on tr.zA>td.a4W .yi{display:none!important}
 /* lines 2+3: subject and preview */
 body.ci-on tr.zA>td.a4W{display:block!important;min-width:0;overflow:hidden}
 body.ci-on tr.zA>td.a4W .xS,body.ci-on tr.zA>td.a4W .xT,body.ci-on tr.zA>td.a4W .y6{display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:100%!important}
@@ -432,7 +434,8 @@ body.ci-on .M9.ci-cw .aoI>div,body.ci-on .M9.ci-cw .aoP{width:100%!important;max
 
 /* recipient row: an explicit To label, chips beside it */
 body.ci-on .M9.ci-cw .aoD.hl{padding-left:14px!important}
-body.ci-on .M9.ci-cw .aoD .oL.aDm{display:none!important}
+body.ci-on:not(.ci-compose-mode) .M9.ci-cw .aoD .oL.aDm{display:none!important}
+body.ci-compose-mode .M9.ci-cw .aoD .oL.aDm{display:flex!important;align-items:center;gap:6px;min-width:0;padding:0!important}
 body.ci-on .M9.ci-cw .ci-cw-top{width:100%!important;box-sizing:border-box;overflow:hidden}
 body.ci-on .M9.ci-cw .ci-cw-tools{flex:none}
 
@@ -670,3 +673,19 @@ html[data-ci-pane=bottom] body.ci-on div[role=main] .D.E.G-atb,
 html[data-ci-pane=bottom] body.ci-on div[role=main] .aKh{width:100%!important;max-width:100%!important}
 html[data-ci-pane=bottom] body.ci-on .M9.ci-cw{left:calc(var(--ci-rail-w) + var(--ci-folder-w) + 4px)!important;top:calc(var(--ci-top) + 46%)!important}
 html[data-ci-pane=bottom] body.ci-on .ci-div[data-div=list]{display:none!important}
+
+/* ---------- standalone compose window (view=cm&fs=1) ---------- */
+body.ci-compose-mode div[role=navigation]{background:var(--ci-surface)!important;border-right:1px solid var(--ci-stroke)!important}
+body.ci-compose-mode .ci-div{display:none!important}
+body.ci-compose-mode .M9.ci-cw{border-left:1px solid var(--ci-stroke)!important}
+body.ci-compose-mode .wl{background:var(--ci-surface)!important}
+body.ci-compose-mode .Io{background:var(--ci-surface-2)!important;border-bottom:1px solid var(--ci-stroke)!important}
+body.ci-compose-mode .Io,body.ci-compose-mode .Io *{color:var(--ci-fg)!important;font-family:var(--ci-font)!important}
+
+/* ---------- adaptive widths for small windows and browser zoom ---------- */
+@media (max-width:1280px){:root{--ci-folder-w:220px!important;--ci-list-w:340px!important}}
+@media (max-width:1100px){:root{--ci-folder-w:190px!important;--ci-list-w:300px!important;--ci-row-h:70px!important}}
+@media (max-width:980px){:root{--ci-folder-w:170px!important;--ci-list-w:270px!important}}
+
+/* collapsed ribbon: clicking a tab peeks the commands (Outlook behaviour) */
+html[data-ci-ribbon=collapsed] #ci-ribbon.ci-peek #ci-body{display:flex!important;height:60px;background:var(--ci-surface);border-bottom:1px solid var(--ci-stroke);box-shadow:0 8px 20px rgba(0,0,0,.16)}
