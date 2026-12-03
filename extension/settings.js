@@ -8,7 +8,8 @@ CI.DEFAULTS = {
   folderPaneCollapsed: false,
   ribbonMode: 'full',        // full | simplified | collapsed
   ribbonTab: 'home',
-  widths: {folder: 220, list: 380},
+  widths: {folder: 256, list: 380},
+  signature: {text: '', enabled: true, onNew: true, onReply: false},
   fonts: {
     ui: {family: 'Segoe UI', size: 10.5},
     list: {family: '', size: 0},
