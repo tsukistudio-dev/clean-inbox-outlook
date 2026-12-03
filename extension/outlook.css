@@ -48,22 +48,20 @@ html[data-ci-ribbon=simplified] #ci-body{height:36px}html[data-ci-ribbon=simplif
 /* Gmail restyle */
 body.ci-on header[role=banner],body.ci-on div[role=banner]{position:fixed!important;top:0;right:8px;height:44px!important;width:auto!important;background:transparent!important;z-index:2100;min-width:0}
 body.ci-on header[role=banner] form,body.ci-on header[role=banner] [role=search]{display:none!important}
-body.ci-on div[role=navigation]{position:fixed!important;left:48px;top:var(--ci-top);bottom:0;width:var(--ci-folder-w)!important;box-sizing:border-box;overflow:auto;background:transparent!important;z-index:10;padding:4px 8px}
+body.ci-on div[role=navigation]{position:fixed!important;left:48px;top:var(--ci-top);bottom:0;width:var(--ci-folder-w)!important;box-sizing:border-box;overflow:auto;background:var(--ci-bg)!important;z-index:10;padding:4px 8px}
 body.ci-on div[role=navigation],body.ci-on div[role=navigation] a,body.ci-on div[role=navigation] div{color:var(--ci-fg)!important}
 body.ci-nofolders.ci-on div[role=navigation]{display:none!important}
-body.ci-on div[role=navigation] a.ci-ren{display:flex;align-items:center;height:36px;border-radius:4px;padding:0 10px 0 38px;font-size:0;position:relative}
-body.ci-on div[role=navigation] a.ci-ren::before{content:attr(data-ci-name);font-size:var(--ci-ui-size)}
-body.ci-on div[role=navigation] a.ci-ren::after{content:'';position:absolute;left:12px;top:10px;width:16px;height:16px;background:var(--ci-fg);opacity:.7;-webkit-mask:var(--ci-ic) center/contain no-repeat;mask:var(--ci-ic) center/contain no-repeat}
-body.ci-on div[role=navigation] a.ci-ren b{font-size:9.5pt;margin-left:auto;color:var(--ci-accent-fg)!important;font-weight:400}
-body.ci-on div[role=navigation] a.ci-ren:hover,body.ci-on div[role=navigation] .ain a{background:var(--ci-hover)}
-body.ci-on div[role=navigation] .ain,body.ci-on div[role=navigation] a.ci-sel{background:var(--ci-folder-sel)!important;border-radius:4px}
-body.ci-on div[role=navigation] .ain a.ci-ren::before{font-weight:600}
+body.ci-on div[role=navigation] a.ci-ren{position:relative;background-image:none!important}
+body.ci-on div[role=navigation] .TN:hover{background:var(--ci-hover)!important}
+body.ci-on div[role=navigation] .ain .TN,body.ci-on div[role=navigation] .ain{background:var(--ci-folder-sel)!important;border-radius:4px}
+body.ci-on div[role=navigation] .TN{border-radius:4px}
+body.ci-on div[role=navigation] .ain a.ci-ren{font-weight:600}
 body.ci-on div[role=main]{position:fixed!important;top:var(--ci-top);right:8px;bottom:8px;left:calc(48px + var(--ci-folder-w))!important;box-sizing:border-box;overflow:auto;background:var(--ci-card)!important;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12)}
 body.ci-nofolders.ci-on div[role=main]{left:48px!important}
-body.ci-on div[role=main] table,body.ci-on div[role=main] tbody{display:block;width:100%}
+body.ci-on div[role=main] table.F,body.ci-on div[role=main] table.F tbody{display:block;width:100%}
 /* Focused / Other strip */
 #ci-focus{display:none}
-body.ci-on #ci-focus{display:flex;position:fixed;top:calc(var(--ci-top) + 6px);left:calc(48px + var(--ci-folder-w) + 12px);gap:18px;z-index:20;font:600 var(--ci-ui-size) var(--ci-ui-font)}
+#ci-focus{gap:18px;font:600 var(--ci-ui-size) var(--ci-ui-font)}
 #ci-focus button{background:none;border:0;color:var(--ci-sub);font:inherit;padding:6px 2px 8px;cursor:pointer;border-bottom:2px solid transparent}
 #ci-focus button.ci-active{color:var(--ci-fg);border-bottom-color:var(--ci-accent)}
 body.ci-on div[role=main] [role=tablist]{display:none!important}
@@ -105,3 +103,170 @@ tr.ci-grp td::before{content:'';position:absolute;left:14px;top:14px;width:6px;h
 tr.ci-grp td{border:0}
 .ci-fb{background:none;border:0;border-radius:4px;padding:3px 9px;color:var(--ci-fg);font:inherit;cursor:pointer}.ci-fb:hover{background:var(--ci-hover)}
 body.ci-on [gh=cm],body.ci-on .aic{display:none!important}
+
+body.ci-on tr.zA>td{margin:0!important;padding:0!important}
+body.ci-on tr.zA>td.yf,body.ci-on tr.zA>td:empty{display:none!important}
+body.ci-on tr.zA div.xS,body.ci-on tr.zA div.xT,body.ci-on tr.zA div.y6{margin:0!important;padding:0!important;width:auto!important;max-width:100%}
+body.ci-on tr.zA div.yW{display:block;margin:0!important;padding:0!important}
+/* banner: hide Google header content, keep the account button */
+body.ci-on header[role=banner] *{visibility:hidden!important}
+body.ci-on header[role=banner] [aria-label^="Google Account"],body.ci-on header[role=banner] [aria-label^="Google Account"] *{visibility:visible!important}
+/* Focused/Other lives in Gmail's category-tab strip */
+body.ci-on div.aKh{height:42px!important;min-height:0!important;overflow:hidden}
+body.ci-on div.aKh>table{display:none!important}
+body.ci-on #ci-root #ci-focus{display:none}
+body.ci-on div.aKh #ci-focus{display:flex;position:static;padding:8px 14px 0}
+
+/* ---- v3.1.1 real-Gmail alignment fixes ---- */
+/* nav column: let the width var win over Gmail's min-width */
+body.ci-on div[role=navigation]{min-width:0!important;max-width:var(--ci-folder-w)!important}
+/* renamed folder labels are written into Gmail's own text node by main.js */
+/* unread count: plain grey text, no pill */
+body.ci-on div[role=navigation] div.bsU{background:none!important;border:0!important;box-shadow:none!important;color:var(--ci-sub)!important;font-size:9pt!important;font-weight:400!important;padding:0 2px!important;margin-left:auto!important;min-width:0!important;height:auto!important;line-height:1.2!important}
+/* hide Gmail's right add-on rail and its plus button */
+body.ci-on div.brC-bsf-aT5-aOt,body.ci-on .aT5-aOt-I.brC-by0-P6-I{display:none!important}
+/* main panel: never taller than the viewport */
+body.ci-on div[role=main]{height:auto!important;max-height:none!important}
+/* selected row: Outlook look = white card with a dark outline */
+body.ci-on tr.zA.yO{background:var(--ci-card)!important;outline:2px solid var(--ci-selborder)!important;outline-offset:-2px;border-left-color:var(--ci-accent)!important}
+/* reading pane: Outlook card + no horizontal overflow */
+body.ci-on div.Nu.S3.aZ6{overflow-x:hidden!important;background:var(--ci-card)!important}
+body.ci-on div.Nu.S3.aZ6 .a3s,body.ci-on div.Nu.S3.aZ6 .a3s *{max-width:100%!important;box-sizing:border-box}
+body.ci-on div.Nu.S3.aZ6 .a3s{overflow-wrap:anywhere;word-break:break-word}
+body.ci-on div.Nu.S3.aZ6 table{max-width:100%!important}
+body.ci-on div.Nu.S3.aZ6 h2.hP{font-size:15pt!important;font-weight:600!important;color:var(--ci-fg)!important;line-height:1.3}
+body.ci-on div.Nu.S3.aZ6 div.gE{padding:10px 0 14px!important}
+body.ci-on div.Nu.S3.aZ6 .gD{color:var(--ci-fg)!important;font-size:var(--ci-ui-size)!important}
+
+/* hide Gmail's "New" pill (Outlook shows unread as bold only) */
+body.ci-on tr.zA .zF,body.ci-on tr.zA .aOe{display:none!important}
+/* reading pane: clamp Gmail's fixed-width inner wrappers so nothing scrolls sideways */
+body.ci-on div.Nu.S3.aZ6 .a3s{overflow-x:hidden!important}
+body.ci-on div.Nu.S3.aZ6{overflow-x:hidden!important}
+/* ---- dark mode fixes ---- */
+body.ci-on div[role=navigation] span,body.ci-on div[role=navigation] a{color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div[role=navigation] .qj,html[data-ci-theme=dark] body.ci-on div[role=navigation] .qj *{filter:invert(1) hue-rotate(180deg)}
+html[data-ci-theme=dark] body.ci-on div[role=main] .asa,html[data-ci-theme=dark] body.ci-on div[role=main] .T-I-J3{filter:invert(1) hue-rotate(180deg)}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .nH,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s *{background-color:transparent!important;color:var(--ci-fg)}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6{background:var(--ci-card)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .gD,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .g2{color:var(--ci-sub)!important}
+body.ci-on div[role=navigation] .nU,body.ci-on div[role=navigation] .nU *{color:var(--ci-fg)!important}
+body.ci-on div[role=navigation] .TO:hover .nU,body.ci-on div[role=navigation] .TO:hover .nU *{color:var(--ci-fg)!important}
+#ci-tabs button{color:var(--ci-fg)!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aHU,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aHU *{background-color:transparent!important}
+html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aHU{border-top:1px solid var(--ci-line)}
+#ci-ribbon{background:var(--ci-bg)}
+html[data-ci-theme=dark] body.ci-on div.nr.wR{background:var(--ci-card)!important;border-top:1px solid var(--ci-line)!important}
+html[data-ci-theme=dark] body.ci-on div.amn{background:transparent!important}
+
+/* ================= compose workspace (New Outlook) ================= */
+body.ci-on .M9.ci-cw{position:fixed!important;z-index:1250;background:var(--ci-card)!important;border:1px solid var(--ci-line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.26);overflow:hidden;display:flex;flex-direction:column;min-width:420px}
+body.ci-on .M9.ci-cw .aoI{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%!important;height:100%!important;background:transparent!important}
+body.ci-on .M9.ci-cw table.aoP.aoC{flex:1 1 auto;min-height:0;height:auto!important;width:100%!important}
+body.ci-on .M9.ci-cw table.aoP.aoC>tbody>tr{height:100%}
+body.ci-on .M9.ci-cw td.I5.bzE{height:100%;vertical-align:top}
+body.ci-on .M9.ci-cw form.bAs{background:transparent!important}
+body.ci-on .M9.ci-cw table.iN{height:100%!important}
+body.ci-on .M9.ci-cw table.iN>tbody>tr:first-child{height:100%}
+body.ci-on .M9.ci-cw div.GP{height:100%!important}
+body.ci-on .M9.ci-cw .ZyRVue{height:100%!important}
+body.ci-on .M9.ci-cw div.Am.Al{overflow:auto;padding:2px 16px 12px!important;background:transparent!important;color:var(--ci-fg)}
+/* Gmail's own bottom bar keeps working, parked off-screen */
+body.ci-on .M9.ci-cw div.aDg{position:absolute!important;left:0!important;top:0!important;width:520px!important;height:60px!important;display:block!important;visibility:visible!important;opacity:0!important;z-index:0!important;overflow:hidden!important}
+/* header rows */
+body.ci-on .M9.ci-cw table.GS{border-bottom:1px solid var(--ci-line)}
+body.ci-on .M9.ci-cw div.aoD.az6{border-bottom:1px solid var(--ci-line);padding:0 14px}
+body.ci-on .M9.ci-cw input.aoT{font:var(--ci-ui-size) var(--ci-ui-font)!important;color:var(--ci-fg)!important;background:transparent!important;border:0!important;padding:8px 0!important}
+body.ci-on .M9.ci-cw input.aoT::placeholder{color:var(--ci-sub)}
+/* top bar */
+.ci-cw-top{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--ci-line);flex:none}
+.ci-cw-send{display:inline-flex;height:32px}
+.ci-cw-sendmain{display:inline-flex;align-items:center;gap:7px;background:var(--ci-accent);color:#fff;border:0;border-radius:4px 0 0 4px;padding:0 14px;font:600 var(--ci-ui-size) var(--ci-ui-font);cursor:pointer}
+.ci-cw-sendmain .ci-i{width:17px;height:17px}
+.ci-cw-sendmore{background:var(--ci-accent);color:#fff;border:0;border-left:1px solid rgba(255,255,255,.45);border-radius:0 4px 4px 0;padding:0 5px;cursor:pointer;display:inline-flex;align-items:center}
+.ci-cw-sendmore .ci-i{width:13px;height:13px}
+.ci-cw-sendmain:hover,.ci-cw-sendmore:hover{filter:brightness(1.08)}
+.ci-cw-tools{display:flex;align-items:center;gap:2px;margin-left:auto}
+.ci-cw-tools .ci-rb{width:30px;height:30px}
+/* tabs + panels */
+.ci-cw-ribbon{flex:none;border-bottom:1px solid var(--ci-line)}
+.ci-cw-tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--ci-line)}
+.ci-cw-tab{border:0;background:none;padding:7px 12px 6px;font:var(--ci-ui-size) var(--ci-ui-font);color:var(--ci-fg);cursor:pointer;position:relative}
+.ci-cw-tab.on{font-weight:600;color:var(--ci-accent-fg)}
+.ci-cw-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ci-accent);border-radius:2px}
+.ci-cw-panel{display:flex;align-items:stretch;gap:2px;padding:4px 8px;min-height:52px;flex-wrap:wrap}
+.ci-cw-grp{display:flex;flex-direction:column;justify-content:space-between;padding:2px 6px;border-right:1px solid var(--ci-line)}
+.ci-cw-grp:last-child{border-right:0}
+.ci-cw-grp-b{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.ci-cw-grp-l{font-size:7.5pt;color:var(--ci-sub);text-align:center;padding-top:2px;white-space:nowrap}
+.ci-rb{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:none;color:var(--ci-fg);cursor:pointer}
+.ci-rb:hover{background:var(--ci-hover)}
+.ci-rb .ci-i{width:17px;height:17px}
+.ci-rb-menu{width:20px}
+.ci-rb-menu .ci-i{width:12px;height:12px}
+.ci-cw-menuwrap{position:relative;display:inline-flex}
+.ci-cw-menu{display:none;position:absolute;top:100%;left:0;z-index:20;background:var(--ci-card);border:1px solid var(--ci-line);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.2);min-width:150px;padding:3px}
+.ci-cw-menu.on{display:block}
+.ci-cw-mi{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:6px 10px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.ci-cw-mi:hover{background:var(--ci-hover)}
+.ci-cw-fam{width:118px;height:26px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:0 4px}
+.ci-cw-size{width:48px;height:26px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:0 2px 0 4px}
+.ci-cw-unit{font-size:9pt;color:var(--ci-sub);margin-left:1px}
+.ci-cw-color{width:26px;height:26px;padding:0;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);cursor:pointer}
+.ci-cw-note{font-size:9pt;color:var(--ci-sub);align-self:center;padding:0 8px}
+.ci-cw-toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#323130;color:#fff;font:var(--ci-ui-size) var(--ci-ui-font);padding:8px 14px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:30}
+.ci-cw-toast.on{opacity:1}
+/* dark */
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw{background:var(--ci-card)!important;border-color:var(--ci-line)}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al,html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al *{color:var(--ci-fg)}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-fam,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-size{background:#1b1b1b;border-color:#4a4a4a;color:var(--ci-fg)}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-menu{background:#252525;border-color:#4a4a4a}
+/* keep Gmail's header rows at their natural height inside the flex workspace */
+body.ci-on .M9.ci-cw td.I5.bzE{display:flex!important;flex-direction:column;height:100%}
+body.ci-on .M9.ci-cw form.bAs{flex:none!important}
+body.ci-on .M9.ci-cw .ci-cw-ribbon{flex:none!important}
+body.ci-on .M9.ci-cw table.iN{flex:1 1 auto!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column}
+body.ci-on .M9.ci-cw table.iN>tbody{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
+body.ci-on .M9.ci-cw table.iN>tbody>tr:first-child{flex:1 1 auto;min-height:0;height:auto!important}
+body.ci-on .M9.ci-cw table.iN td.GQ{height:100%!important}
+/* composer header rows: Outlook-like fields */
+body.ci-on .M9.ci-cw table.GS{min-height:40px}
+body.ci-on .M9.ci-cw table.GS td.eV{padding:0 12px!important}
+body.ci-on .M9.ci-cw div.aUy{min-height:38px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+body.ci-on .M9.ci-cw input.agP{font:var(--ci-ui-size) var(--ci-ui-font)!important;color:var(--ci-fg)!important;background:transparent!important}
+body.ci-on .M9.ci-cw div.aoD.az6{min-height:38px;display:flex;align-items:center}
+body.ci-on .M9.ci-cw .M9{border-radius:0}
+body.ci-on .M9.ci-cw::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;border:1px solid var(--ci-line)}
+/* ribbon: one scrollable row instead of wrapping into three */
+body.ci-on .M9.ci-cw .ci-cw-panel{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:56px;max-height:64px;scrollbar-width:thin}
+body.ci-on .M9.ci-cw .ci-cw-grp{flex:none}
+body.ci-on .M9.ci-cw .ci-cw-grp-l{line-height:1}
+body.ci-on .M9.ci-cw div.Am.Al{min-height:0!important;max-height:none!important}
+body.ci-on .M9.ci-cw div.GP,body.ci-on .M9.ci-cw .ZyRVue{min-height:0!important;overflow:hidden}
+/* ribbon overflow */
+body.ci-on .M9.ci-cw .ci-cw-ovf{position:relative;border-right:0}
+body.ci-on .M9.ci-cw .ci-cw-ovfbtn{width:24px;height:24px}
+body.ci-on .M9.ci-cw .ci-cw-ovfmenu{top:100%;left:auto;right:0;min-width:210px;max-height:320px;overflow:visible;padding:4px}
+body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp{flex-direction:row;align-items:center;justify-content:flex-start;border-right:0;border-bottom:1px solid var(--ci-line);padding:3px 2px;gap:4px}
+body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp:last-child{border-bottom:0}
+body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp-l{display:none}
+body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp-b{flex-wrap:nowrap}
+/* Outlook-style recipient chips */
+body.ci-on .M9.ci-cw .afV{background:var(--ci-card)!important;border:1px solid var(--ci-line)!important;border-radius:12px!important;padding:0 8px 0 3px!important;height:24px!important;display:inline-flex!important;align-items:center!important;gap:4px!important;font-size:9.5pt!important;color:var(--ci-text)!important;margin:2px 4px 2px 0!important;max-width:100%!important}
+body.ci-on .M9.ci-cw .afV .aLO,body.ci-on .M9.ci-cw .afV .afD,body.ci-on .M9.ci-cw .afV .afH{width:18px!important;height:18px!important;border-radius:50%!important;min-width:18px!important}
+body.ci-on .M9.ci-cw .afV .afH{object-fit:cover}
+body.ci-on .M9.ci-cw .aUy{min-height:30px!important}
+/* dark mode: composer surfaces */
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.GS{background:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.GS input,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.GS textarea{background:transparent!important;color:#e8e8e8!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aUy,html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.aoD{background:#1f1f1f!important;border-color:#3a3a3a!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.GP,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ZyRVue,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.iN,html[data-ci-theme=dark] body.ci-on .M9.ci-cw td.GQ{background:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al{background:#1f1f1f!important;color:#e8e8e8!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al *{color:inherit}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .afV{background:#333!important;border-color:#555!important;color:#eee!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .gO,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aQY{color:#cfcfcf!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-tab{color:#cfcfcf}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-tab.on{color:#6cb4ff}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw td.I5.bzE,html[data-ci-theme=dark] body.ci-on .M9.ci-cw form.bAs,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoI,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.aoP{background:#1f1f1f!important;border-color:#3a3a3a!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aUy{background:#1f1f1f!important}
+html[data-ci-theme=dark] body.ci-on .M9.ci-cw .agh,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aGb,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .afx,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .agb{background:#1f1f1f!important;color:#e8e8e8!important}
