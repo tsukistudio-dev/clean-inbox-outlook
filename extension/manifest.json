@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Clean Inbox for Gmail",
   "short_name": "Clean Inbox",
-  "version": "3.5.15",
+  "version": "3.5.16",
   "description": "New Outlook-style Gmail: folders, reading pane, and a full composition workspace.",
   "permissions": [
     "storage"
@@ -21,6 +21,7 @@
         "ui.js",
         "grouping.js",
         "compose.js",
+        "commands.js",
         "main.js"
       ],
       "css": [
