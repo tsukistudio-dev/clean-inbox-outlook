@@ -149,13 +149,30 @@ CI.cw.cmd = {
     sel.removeAllRanges(); sel.addRange(r2);
     CI.cw.touch(dlg);
   },
+  attach: (dlg) => {
+    const inp = dlg.querySelector('input[type=file]');
+    if (inp) inp.click(); else CI.cw.toast(dlg, 'Attach is not available right now.');
+  },
+  link: (dlg) => {
+    const url = window.prompt('Link address', 'https://');
+    if (!url || url === 'https://') return;
+    CI.cw.focusBody(dlg);
+    document.execCommand('createLink', false, url);
+    CI.cw.touch(dlg);
+  },
   gmail: (dlg, btn) => { const el = CI.cw.find(dlg, btn.dataset.g); if (!CI.cw.press(el)) CI.cw.toast(dlg, 'Gmail control not found: ' + btn.dataset.g); },
   schedule: (dlg) => {
-    CI.cw.press(CI.cw.find(dlg, 'More send options'));
-    setTimeout(() => {
-      const item = [...document.querySelectorAll('[role=menuitem],.J-N')].find(e => /schedule send/i.test(e.textContent || ''));
-      if (item) CI.cw.press(item); else CI.cw.toast(dlg, 'Schedule menu did not open.');
-    }, 350);
+    const bar = dlg.querySelector('div.aDg');
+    const chev = bar && [...bar.querySelectorAll('[aria-label]')].find(e => /More send options/i.test(e.getAttribute('aria-label') || ''));
+    if (!chev) { CI.cw.toast(dlg, 'Gmail send options are not available right now.'); return; }
+    setTimeout(() => chev.click(), 60);
+    let tries = 0;
+    const pick = () => {
+      const item = [...document.querySelectorAll('[role=menuitem]')].filter(e => e.offsetParent && /Schedule send/i.test(e.textContent || ''))[0];
+      if (item) { item.click(); return; }
+      if (++tries < 6) setTimeout(pick, 250); else CI.cw.toast(dlg, 'Schedule menu did not open.');
+    };
+    setTimeout(pick, 700);
   },
   popout: (dlg) => {
     dlg.classList.toggle('ci-cw-expand');
@@ -254,22 +271,13 @@ CI.cw.panelMessage = (dlg) => {
 CI.cw.panelInsert = (dlg) => {
   const p = CI.cw.mk('div', 'ci-cw-panel'); p.dataset.panel = 'insert'; p.style.display = 'none';
   let { g, b } = CI.cw.group('Items');
-  b.append(CI.cw.ib('attach', 'Attach files', 'gmail', { g: 'Attach files' }), CI.cw.ib('image', 'Insert picture', 'gmail', { g: 'Insert photo' }), CI.cw.ib('table', 'Insert table', 'table'), CI.cw.ib('link', 'Insert link', 'gmail', { g: 'Insert link' }));
+  b.append(CI.cw.ib('attach', 'Attach files', 'attach'), CI.cw.ib('link', 'Insert link', 'link'), CI.cw.ib('table', 'Insert table', 'table'), CI.cw.ib('hr', 'Horizontal line', 'hr'));
   g.dataset.pri = '2'; p.appendChild(g);
-  ({ g, b } = CI.cw.group(''));
-  b.append(CI.cw.ib('signature', 'Insert signature', 'gmail', { g: 'Insert signature' }), CI.cw.ib('emoji', 'Insert emoji', 'gmail', { g: 'Insert emoji' }), CI.cw.ib('hr', 'Horizontal line', 'hr'), CI.cw.ib('drive', 'Insert files from Drive', 'gmail', { g: 'Insert files using Drive' }));
-  g.dataset.pri = '3'; p.appendChild(g);
   return p;
 };
 CI.cw.panelOptions = (dlg) => {
   const p = CI.cw.mk('div', 'ci-cw-panel'); p.dataset.panel = 'options'; p.style.display = 'none';
-  let { g, b } = CI.cw.group('Delivery');
-  b.append(CI.cw.ib('schedule', 'Schedule send', 'schedule'), CI.cw.ib('lock', 'Confidential mode', 'gmail', { g: 'Toggle confidential mode' }));
-  g.dataset.pri = '2'; p.appendChild(g);
-  ({ g, b } = CI.cw.group('Message'));
-  b.append(CI.cw.ib('more', 'More Gmail options', 'gmail', { g: 'More options' }));
-  p.appendChild(g);
-  const note = CI.cw.mk('span', 'ci-cw-note', 'Importance is not available in Gmail.');
+  const note = CI.cw.mk('span', 'ci-cw-note', 'Schedule send, confidential mode and importance are not available in this build.');
   p.appendChild(note);
   return p;
 };
@@ -288,7 +296,7 @@ CI.cw.build = (dlg) => {
     main.dataset.cmd = 'send';
     const more = CI.cw.btn('ci-cw-sendmore', CI.cwIcon('chev'), 'Send options');
     more.dataset.cmd = 'schedule';
-    send.append(main, more);
+    send.append(main);
     const tools = CI.cw.mk('div', 'ci-cw-tools');
     tools.append(CI.cw.ib('discard', 'Discard draft', 'discard'), CI.cw.ib('popout', 'Expand to full window', 'popout'));
     top.append(send, tools);
