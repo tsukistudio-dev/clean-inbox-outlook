@@ -132,6 +132,9 @@ body.ci-on div[role=navigation] a:hover{background:var(--ci-hover)!important}
 body.ci-on div[role=navigation] a.ci-ren{font-weight:400}
 body.ci-on div[role=navigation] .ain a,body.ci-on div[role=navigation] a.ain{background:var(--ci-sel)!important;color:var(--ci-fg)!important;font-weight:600!important}
 body.ci-on div[role=navigation] .ain{background:transparent!important}
+/* Gmail paints the selected row on its wrapper div (.TO) with its own light-blue and a pill radius; paint the selection there instead so the unread count stays on our surface */
+body.ci-on div[role=navigation] .TO{background:transparent!important;border-radius:0!important}
+body.ci-on div[role=navigation] .ain .TO{background:var(--ci-sel)!important;border-radius:var(--ci-r)!important}
 body.ci-on div[role=navigation] .ci-folder-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--ci-fg-2);flex:none}
 body.ci-on div[role=navigation] .ci-folder-ico .ci-i{width:17px;height:17px}
 body.ci-on div[role=navigation] .bsU{background:none!important;border:0!important;box-shadow:none!important;color:var(--ci-fg-3)!important;font-size:var(--ci-fs-xs)!important;
@@ -394,8 +397,16 @@ body.ci-on div.Nt{pointer-events:none!important}
 body.ci-nofolders.ci-on .ci-div[data-div=list]{left:calc(var(--ci-rail-w) + var(--ci-list-w) - 2px)}
 
 /* ============ 16. Folder pane: drop Gmail's own glyph, keep ours ============ */
+/* dark theme: Gmail paints "More" and the Labels heading with its own dark text colour, invisible on our surface */
+html[data-ci-theme=dark] body.ci-on div[role=navigation] .J-Ke.n4.ah9,
+html[data-ci-theme=dark] body.ci-on div[role=navigation] .J-Ke.n4.ah9 span,
+html[data-ci-theme=dark] body.ci-on div[role=navigation] .aAw,
+html[data-ci-theme=dark] body.ci-on div[role=navigation] .aAv{color:var(--ci-fg-3)!important}
+body.ci-on div[role=navigation] .aAw,body.ci-on div[role=navigation] .aAv{font-size:var(--ci-fs-xs)!important;font-weight:600!important;letter-spacing:.02em}
 body.ci-on div[role=navigation] .qj{display:none!important}
 body.ci-on div[role=navigation] .TN{display:flex;align-items:center;gap:0;padding:0!important;min-height:30px}
+/* Gmail forces 240px min-width on the row wrapper, which pushes the unread count outside the pane */
+body.ci-on div[role=navigation] .wT{min-width:0!important;width:100%!important;max-width:100%!important}
 body.ci-on div[role=navigation] .aio{display:flex!important;align-items:center;width:100%!important;min-width:0}
 body.ci-on div[role=navigation] .aio>span:first-child{flex:1 1 auto;min-width:0;display:flex}
 body.ci-on div[role=navigation] .aio>span:first-child>a{flex:1 1 auto;min-width:0}
