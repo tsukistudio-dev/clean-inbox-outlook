@@ -290,6 +290,24 @@ CI.cw.EMOJI = Array.from('\u{1F600}\u{1F603}\u{1F604}\u{1F601}\u{1F606}\u{1F605}
   + '\u{26A0}\u{1F4CC}\u{1F4C5}\u{1F4CE}\u{1F4E7}\u{1F4F1}\u{1F4BB}\u{1F4CA}\u{1F4C8}\u{1F680}\u{1F4E6}\u{1F4B0}'
   + '\u{2615}\u{1F37D}\u{1F370}\u{1F34E}\u{1F355}\u{1F382}\u{1F37E}\u{26BD}\u{1F3C6}\u{1F3AF}\u{1F4DA}\u{1F58A}'
   + '\u{1F4AC}\u{1F4DE}\u{1F4E2}\u{1F50D}\u{1F512}\u{1F513}\u{1F4A4}\u{1F31F}\u{2600}\u{1F319}\u{1F308}\u{1F4A7}');
+/* Insert characters so Gmail's editor keeps them in the sent message: a paste
+   event first (Gmail's own paste path), execCommand as the fallback. */
+CI.cw.insertChars = (dlg, text) => {
+  CI.cw.focusBody(dlg);
+  const body = CI.cw.body(dlg);
+  const before = body ? body.innerText : '';
+  try {
+    const dt = new DataTransfer();
+    dt.setData('text/plain', text);
+    const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+    (document.activeElement || body || dlg).dispatchEvent(ev);
+  } catch (e) { /* fall through to execCommand */ }
+  if (body && body.innerText === before) {
+    try { document.execCommand('insertText', false, text); } catch (e) {}
+  }
+  CI.cw.touch(dlg);
+};
+
 CI.cw.emojiPicker = (dlg, anchor) => {
   anchor = anchor || dlg.querySelector('[data-cmd=emoji]') || dlg;
   const open = dlg.querySelector('.ci-cw-emojis');
@@ -301,9 +319,7 @@ CI.cw.emojiPicker = (dlg, anchor) => {
     b.addEventListener('mousedown', e => e.preventDefault());
     b.addEventListener('click', e => {
       e.preventDefault();
-      CI.cw.focusBody(dlg);
-      document.execCommand('insertText', false, ch);
-      CI.cw.touch(dlg);
+      CI.cw.insertChars(dlg, ch);
     });
     p.appendChild(b);
   });
