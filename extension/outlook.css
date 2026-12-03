@@ -694,9 +694,8 @@ body.ci-compose-mode .Io{background:var(--ci-surface-2)!important;border-bottom:
 body.ci-compose-mode .Io,body.ci-compose-mode .Io *{color:var(--ci-fg)!important;font-family:var(--ci-font)!important}
 
 /* ---------- adaptive widths for small windows and browser zoom ---------- */
-@media (max-width:1280px){:root{--ci-folder-w:220px!important;--ci-list-w:340px!important}}
-@media (max-width:1100px){:root{--ci-folder-w:190px!important;--ci-list-w:300px!important;--ci-row-h:70px!important}}
-@media (max-width:980px){:root{--ci-folder-w:170px!important;--ci-list-w:270px!important}}
+/* pane widths are computed in JS (CI.effWidths) so they scale with the window; only the row height needs a breakpoint */
+@media (max-width:1100px){:root{--ci-row-h:70px!important}}
 
 /* collapsed ribbon: clicking a tab peeks the commands (Outlook behaviour) */
 html[data-ci-ribbon=collapsed] #ci-ribbon.ci-peek #ci-body{display:flex!important;height:60px;background:var(--ci-surface);border-bottom:1px solid var(--ci-stroke);box-shadow:0 8px 20px rgba(0,0,0,.16)}
