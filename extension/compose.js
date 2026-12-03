@@ -470,7 +470,7 @@ CI.cw.build = (dlg) => {
     main.dataset.cmd = 'send';
     const more = CI.cw.btn('ci-cw-sendmore', CI.cwIcon('chev'), 'Send options');
     more.dataset.cmd = 'schedule';
-    send.append(main);
+    send.append(main, more);
     const tools = CI.cw.mk('div', 'ci-cw-tools');
     tools.append(CI.cw.ib('discard', 'Discard draft', 'discard'), CI.cw.ib('popout', 'Expand to full window', 'popout'));
     top.append(send, tools);
@@ -541,7 +541,7 @@ CI.cw.fit = (dlg) => {
     [...panel.children].forEach(c => { if (c.classList && c.classList.contains('ci-cw-ovf')) ovf = c; });
     if (!ovf) {
       ovf = CI.cw.mk('div', 'ci-cw-grp ci-cw-ovf');
-      const b = CI.cw.btn('ci-cw-ib ci-cw-ovfbtn', CI.cwIcon('more'), 'More commands');
+      const b = CI.cw.btn('ci-cw-ib ci-cw-ovfbtn', CI.cwIcon('chev'), 'More commands');
       const menu = CI.cw.mk('div', 'ci-cw-menu ci-cw-ovfmenu');
       b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.classList.toggle('on'); });
       ovf.append(b, menu);
@@ -569,9 +569,11 @@ CI.cw.layout = (dlg) => {
   const pane = document.querySelector('div.Nu.S3.aZ6');
   const mainEl = document.querySelector('div[role=main]');
   const host = (pane && pane.getBoundingClientRect().width > 240 ? pane : mainEl);
+  const pr = host.getBoundingClientRect();
+  const mr = mainEl ? mainEl.getBoundingClientRect() : pr;
   const r = expanded
-    ? (mainEl ? mainEl.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight })
-    : host.getBoundingClientRect();
+    ? (mainEl ? mr : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight })
+    : { left: pr.left, top: mr.top, width: pr.width, height: mr.bottom - mr.top };
   dlg.style.setProperty('z-index', expanded ? '2147483000' : '', expanded ? 'important' : '');
   dlg.style.setProperty('left', Math.round(r.left) + 'px', 'important');
   dlg.style.setProperty('top', Math.round(r.top) + 'px', 'important');
@@ -581,8 +583,8 @@ CI.cw.layout = (dlg) => {
   const body = CI.cw.body(dlg);
   if (body) {
     const head = dlg.querySelector('.ci-cw-top'), rib = dlg.querySelector('.ci-cw-ribbon'), formEl = dlg.querySelector('form.bAs');
-    const used = (head ? head.offsetHeight : 0) + (rib ? rib.offsetHeight : 0) + (formEl ? formEl.offsetHeight : 0);
-    const h = Math.max(140, Math.round(r.height) - used - 12);
+    const bodyTop = body.getBoundingClientRect().top;
+    const h = Math.max(160, Math.round(r.height - (bodyTop - r.top) - 12));
     body.style.setProperty('height', h + 'px', 'important');
     const gp = dlg.querySelector('div.GP'), zy = dlg.querySelector('.ZyRVue'), iN = dlg.querySelector('table.iN');
     [gp, zy, iN].forEach(e => { if (e) e.style.setProperty('height', (h + 8) + 'px', 'important'); });
