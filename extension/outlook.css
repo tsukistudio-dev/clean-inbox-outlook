@@ -1,295 +1,438 @@
-/* Clean Inbox for Gmail: New Outlook style. Original CSS, independent product. */
-:root{--ci-bg:#f5f5f5;--ci-card:#fff;--ci-fg:#242424;--ci-sub:#616161;--ci-line:#e0e0e0;--ci-accent:#0f6cbd;--ci-accent-fg:#0f6cbd;--ci-sel:#cfe4fa;--ci-selborder:#242424;--ci-hover:#f0f0f0;--ci-folder-sel:#dbe8f7;--ci-rail:#ebebeb;--ci-title:#f0f0f0;--ci-titlefg:#0f6cbd;--ci-search-bg:#fff;--ci-folder-w:244px;--ci-list-w:357px;--ci-top:132px;--ci-ui-font:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;--ci-ui-size:10.5pt}
-html[data-ci-theme=dark]{--ci-bg:#1f1f1f;--ci-card:#292929;--ci-fg:#f5f5f5;--ci-sub:#c8c8c8;--ci-line:#3d3d3d;--ci-accent:#4a90e8;--ci-accent-fg:#6cb0ff;--ci-sel:#1b3a5c;--ci-selborder:#f5f5f5;--ci-hover:#333;--ci-folder-sel:#2b3b50;--ci-rail:#141414;--ci-title:#5b9bf0;--ci-titlefg:#0a0a0a;--ci-search-bg:#3b6fb8}
-html[data-ci-ribbon=simplified]{--ci-top:112px}html[data-ci-ribbon=collapsed]{--ci-top:84px}
-body.ci-on{font-family:var(--ci-ui-font)!important;font-size:var(--ci-ui-size);background:var(--ci-bg)!important;color:var(--ci-fg)}
-#ci-root{display:none}body.ci-on #ci-root{display:block}
-.ci-i{display:block;flex:none}
-/* title bar */
-#ci-appbar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--ci-title);color:var(--ci-titlefg);display:flex;align-items:center;padding:0 160px 0 0;z-index:2000;font:var(--ci-ui-size) var(--ci-ui-font)}
-.ci-brand{display:flex;align-items:center;gap:10px;width:140px;padding-left:14px;font-weight:600;font-size:10pt}
-.ci-logo{width:20px;height:20px;border-radius:5px;background:var(--ci-accent);display:inline-block;position:relative}
-.ci-logo::after{content:'';position:absolute;inset:5px 4px;border:2px solid #fff;border-radius:2px}
-.ci-search{display:flex;align-items:center;gap:8px;background:var(--ci-search-bg);border:1px solid var(--ci-line);border-radius:4px;padding:0 10px;height:32px;width:min(376px,40vw);position:absolute;left:calc(50% - 188px - 80px);color:var(--ci-sub)}
-html[data-ci-theme=dark] .ci-search{border-color:transparent;color:#fff}
-.ci-search input{background:none;border:0;outline:0;color:var(--ci-fg);flex:1;font:inherit;min-width:0}
-html[data-ci-theme=dark] .ci-search input{color:#fff}.ci-search input::placeholder{color:var(--ci-sub)}html[data-ci-theme=dark] .ci-search input::placeholder{color:#e8f0fa}
-.ci-spacer{flex:1}.ci-ab{background:none;border:0;color:var(--ci-titlefg);padding:8px;border-radius:4px;cursor:pointer;opacity:.85}.ci-ab:hover{background:rgba(0,0,0,.08)}
-/* rail */
-#ci-rail{position:fixed;top:44px;left:0;bottom:0;width:48px;background:var(--ci-bg);z-index:1900;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:4px}
-.ci-rail-i{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--ci-accent-fg);border-radius:4px;position:relative;text-decoration:none}
-.ci-rail-i .ci-i{width:20px;height:20px}.ci-rail-i:hover{background:var(--ci-hover)}
+/* Clean Inbox for Gmail - New Outlook-style shell.
+   Original CSS, independent product. Not affiliated with Microsoft or Google. */
+
+/* ============ 1. Design tokens ============ */
+:root{
+  --ci-accent:#0f6cbd; --ci-accent-hover:#115ea3; --ci-accent-press:#0c3b5e; --ci-accent-soft:#e5f1fb;
+  --ci-on-accent:#ffffff;
+  --ci-canvas:#f3f2f1; --ci-surface:#ffffff; --ci-surface-2:#faf9f8; --ci-surface-3:#f0f0f0;
+  --ci-fg:#1f1f1f; --ci-fg-2:#484644; --ci-fg-3:#6e6a68;
+  --ci-stroke:#e5e3e1; --ci-stroke-strong:#c8c6c4;
+  --ci-hover:#f2f1f0; --ci-press:#e6e5e4;
+  --ci-sel:#e5f1fb; --ci-sel-strong:#cfe4fa;
+  --ci-danger:#c4314b; --ci-warn:#9d5d00; --ci-ok:#107c10;
+  --ci-font:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,'Noto Sans','Liberation Sans',Arial,sans-serif;
+  --ci-font-emoji:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;
+  --ci-fs:13px; --ci-fs-sm:12px; --ci-fs-xs:11px;
+  --ci-appbar-h:48px; --ci-tabs-h:32px; --ci-cmd-h:60px;
+  --ci-top:calc(var(--ci-appbar-h) + var(--ci-tabs-h) + var(--ci-cmd-h));
+  --ci-rail-w:48px; --ci-folder-w:248px; --ci-list-w:520px;
+  --ci-r:4px; --ci-r-lg:8px;
+  --ci-shadow-1:0 1px 2px rgba(0,0,0,.10),0 0 2px rgba(0,0,0,.08);
+  --ci-shadow-2:0 6px 18px rgba(0,0,0,.18);
+  --ci-z-chrome:2000; --ci-z-menu:3000;
+  --ci-row-h:74px;
+  --ci-gap:8px;
+}
+html[data-ci-theme=dark]{
+  --ci-accent:#4a9eec; --ci-accent-hover:#67b0f2; --ci-accent-press:#2b7fd0; --ci-accent-soft:#1e3a52;
+  --ci-on-accent:#0b1a26;
+  --ci-canvas:#1b1a19; --ci-surface:#252423; --ci-surface-2:#2b2a29; --ci-surface-3:#302f2e;
+  --ci-fg:#f5f4f3; --ci-fg-2:#d2d0ce; --ci-fg-3:#a19f9d;
+  --ci-stroke:#3b3a39; --ci-stroke-strong:#4d4c4b;
+  --ci-hover:#323130; --ci-press:#3b3a39;
+  --ci-sel:#1e3a52; --ci-sel-strong:#274b69;
+  --ci-danger:#f1707b; --ci-warn:#e8a33d; --ci-ok:#6ccb5f;
+}
+html[data-ci-ribbon=simplified]{--ci-cmd-h:44px}
+html[data-ci-ribbon=collapsed]{--ci-cmd-h:0px}
+
+/* ============ 2. Base / reset of extension-owned UI ============ */
+body.ci-on{font-family:var(--ci-font)!important;font-size:var(--ci-fs);background:var(--ci-canvas)!important;color:var(--ci-fg)!important}
+body.ci-on #ci-root,body.ci-on #ci-root *{box-sizing:border-box}
+:where(body.ci-on #ci-root) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:var(--ci-r)}
+body.ci-on #ci-root button:focus-visible,body.ci-on #ci-root input:focus-visible,body.ci-on #ci-root select:focus-visible{outline:2px solid var(--ci-accent);outline-offset:1px}
+body.ci-on #ci-root input:not(.ci-search input),body.ci-on #ci-root select{font:inherit;color:var(--ci-fg);background:var(--ci-surface);border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r);height:28px;padding:0 8px}
+#ci-root{display:none}
+body.ci-on #ci-root{display:block}
+.ci-i{display:block;flex:none;width:20px;height:20px}
+.ci-i-sm{width:16px;height:16px}
+
+/* ============ 3. Application bar ============ */
+#ci-appbar{position:fixed;top:0;left:0;right:0;height:var(--ci-appbar-h);background:var(--ci-surface);border-bottom:1px solid var(--ci-stroke);
+  display:flex;align-items:center;gap:10px;padding:0 8px 0 0;z-index:var(--ci-z-chrome);font-size:var(--ci-fs)}
+.ci-brand{display:flex;align-items:center;gap:8px;height:100%;padding:0 4px 0 10px;min-width:0}
+.ci-logo{width:22px;height:22px;border-radius:6px;background:var(--ci-accent);position:relative;flex:none}
+.ci-logo::before{content:'';position:absolute;inset:5px 4px;border:1.6px solid #fff;border-radius:2px}
+.ci-logo::after{content:'';position:absolute;left:6px;right:6px;top:9px;height:1.6px;background:#fff;transform:rotate(-12deg)}
+.ci-brandname{font-weight:600;font-size:var(--ci-fs);white-space:nowrap;color:var(--ci-fg)}
+.ci-ab{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2);flex:none}
+.ci-ab:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-search{display:flex;align-items:center;gap:6px;height:32px;flex:1 1 520px;max-width:520px;min-width:180px;
+  background:var(--ci-surface-3);border:1px solid transparent;border-radius:var(--ci-r);padding:0 8px;color:var(--ci-fg-3);margin:0 auto}
+.ci-search:focus-within{background:var(--ci-surface);border-color:var(--ci-accent)}
+.ci-search input{flex:1;min-width:0;border:0!important;background:none!important;height:100%!important;padding:0!important;color:var(--ci-fg)!important;outline:0!important}
+.ci-search input::placeholder{color:var(--ci-fg-3)}
+.ci-appbar-right{display:flex;align-items:center;gap:2px;margin-left:auto;padding-right:44px}
+#ci-acct{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 4px;border-radius:var(--ci-r);color:var(--ci-fg-2);max-width:210px}
+#ci-acct:hover{background:var(--ci-hover)}
+.ci-avatar{width:26px;height:26px;border-radius:50%;background:var(--ci-accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none}
+.ci-acct-mail{font-size:var(--ci-fs-sm);color:var(--ci-fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ============ 4. Navigation rail ============ */
+#ci-rail{position:fixed;top:var(--ci-appbar-h);left:0;bottom:0;width:var(--ci-rail-w);background:var(--ci-surface);border-right:1px solid var(--ci-stroke);
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;z-index:calc(var(--ci-z-chrome) - 1)}
+.ci-rail-i{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--ci-fg-2);border-radius:var(--ci-r);position:relative;text-decoration:none}
+.ci-rail-i:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-rail-i.ci-active{color:var(--ci-accent)}
 .ci-rail-i.ci-active::before{content:'';position:absolute;left:-6px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--ci-accent)}
-/* tabs + ribbon */
-#ci-ribbon{position:fixed;top:44px;left:48px;right:8px;z-index:1800;font:var(--ci-ui-size) var(--ci-ui-font)}
-#ci-tabs{display:flex;height:38px;align-items:flex-end;gap:2px}
-#ci-tabs button{border:0;background:none;padding:0 12px;height:36px;color:var(--ci-fg);font:inherit;cursor:pointer;position:relative}
-#ci-tabs button[data-tab].ci-active{font-weight:600}
-#ci-tabs button[data-tab].ci-active::after{content:'';position:absolute;left:12px;right:12px;bottom:1px;height:3px;border-radius:2px;background:var(--ci-accent)}
-#ci-ham{padding:0 10px!important}
-#ci-body{display:flex;align-items:center;gap:2px;height:48px;padding:0 8px;background:var(--ci-card);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12);overflow:hidden}
+.ci-rail-sep{width:22px;height:1px;background:var(--ci-stroke);margin:6px 0}
+
+/* ============ 5. Ribbon ============ */
+#ci-ribbon{position:fixed;top:var(--ci-appbar-h);left:var(--ci-rail-w);right:0;z-index:calc(var(--ci-z-chrome) - 1);background:var(--ci-surface);border-bottom:1px solid var(--ci-stroke);font-size:var(--ci-fs)}
+#ci-tabs{display:flex;align-items:stretch;height:var(--ci-tabs-h);padding:0 6px;gap:2px}
+#ci-tabs .ci-tab{height:100%;padding:0 12px;color:var(--ci-fg-2);font-size:var(--ci-fs-sm);position:relative;border-radius:0;white-space:nowrap}
+#ci-tabs .ci-tab:hover{background:var(--ci-hover);color:var(--ci-fg)}
+#ci-tabs .ci-tab.ci-active{color:var(--ci-fg);font-weight:600}
+#ci-tabs .ci-tab.ci-active::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:var(--ci-accent)}
+#ci-tabs .ci-spacer{flex:1}
+#ci-tabs .ci-tab-tool{width:28px;height:24px;align-self:center;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2);border-radius:var(--ci-r)}
+#ci-tabs .ci-tab-tool:hover{background:var(--ci-hover)}
+#ci-body{display:flex;align-items:stretch;height:var(--ci-cmd-h);padding:0 8px 0 10px;gap:0;overflow:hidden}
 html[data-ci-ribbon=collapsed] #ci-body{display:none}
-#ci-collapse{position:absolute;right:2px;top:44px;background:none;border:0;color:var(--ci-sub);padding:4px;cursor:pointer;z-index:2}
-html[data-ci-ribbon=collapsed] #ci-collapse{top:10px}
-.ci-ib,.ci-qs,.ci-ru{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 7px;border:0;border-radius:4px;background:none;color:var(--ci-sub);font:inherit;cursor:pointer;white-space:nowrap}
-.ci-ib .ci-i{width:20px;height:20px}.ci-ib .ci-chev{width:12px;height:12px}.ci-ib:hover,.ci-qs:hover,.ci-ru:hover{background:var(--ci-hover)}
-.ci-qs{color:var(--ci-fg);gap:6px;border:1px solid var(--ci-line);border-radius:4px}.ci-qs .ci-i:first-child{color:#c4910c}.ci-qs .ci-i{width:16px;height:16px}
-.ci-ru{color:var(--ci-fg);gap:6px}.ci-ru .ci-i{width:18px;height:18px;color:var(--ci-sub)}
-.ci-ib[data-cmd=reply],.ci-ib[data-cmd=replyAll],.ci-ib[data-cmd=forward]{color:#8764b8}
-.ci-ib[data-cmd=delete],.ci-ib[data-cmd=toggleFolders]{color:var(--ci-sub)}.ci-ib[data-cmd=archive]{color:#2f8d46}.ci-ib[data-cmd=spam]{color:#c4314b}.ci-ib[data-cmd=moveTo]{color:#2f8d46}
-html[data-ci-ribbon=simplified] #ci-body{height:36px}html[data-ci-ribbon=simplified] .ci-qs span,html[data-ci-ribbon=simplified] .ci-ru span{display:none}
-.ci-sep{width:1px;height:22px;background:var(--ci-line);margin:0 6px;flex:none}
-.ci-split{display:inline-flex;height:32px;margin-right:6px}
-.ci-new,.ci-newdd{background:var(--ci-accent);color:#fff;border:0;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;cursor:pointer;height:32px}
-.ci-new{padding:0 14px;border-radius:4px 0 0 4px}.ci-newdd{padding:0 6px;border-radius:0 4px 4px 0;border-left:1px solid rgba(255,255,255,.4)}
-.ci-new .ci-i,.ci-newdd .ci-i{width:18px;height:18px}.ci-new:hover,.ci-newdd:hover{filter:brightness(1.08)}
-.ci-sel{display:flex;flex-direction:column;font-size:8.5pt;gap:1px;margin-right:6px;color:var(--ci-sub)}.ci-sel select{font:inherit;font-size:9.5pt;background:var(--ci-card);color:var(--ci-fg);border:1px solid var(--ci-line);border-radius:4px}
-.ci-btn.ci-unavail,.ci-ib.ci-unavail{opacity:.4}
-/* Gmail restyle */
-body.ci-on header[role=banner],body.ci-on div[role=banner]{position:fixed!important;top:0;right:8px;height:44px!important;width:auto!important;background:transparent!important;z-index:2100;min-width:0}
-body.ci-on header[role=banner] form,body.ci-on header[role=banner] [role=search]{display:none!important}
-body.ci-on div[role=navigation]{position:fixed!important;left:48px;top:var(--ci-top);bottom:0;width:var(--ci-folder-w)!important;box-sizing:border-box;overflow:auto;background:var(--ci-bg)!important;z-index:10;padding:4px 8px}
-body.ci-on div[role=navigation],body.ci-on div[role=navigation] a,body.ci-on div[role=navigation] div{color:var(--ci-fg)!important}
+html[data-ci-ribbon=collapsed] #ci-tabs{height:calc(var(--ci-appbar-h) - var(--ci-appbar-h) + 32px)}
+.ci-grp{display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px 2px;flex:none}
+.ci-grp-b{display:flex;align-items:center;gap:2px;flex:1;min-height:32px}
+.ci-grp-l{font-size:10px;color:var(--ci-fg-3);text-align:center;line-height:12px;padding-top:1px;white-space:nowrap}
+.ci-grp+.ci-grp{border-left:1px solid var(--ci-stroke)}
+.ci-tb{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2)}
+.ci-tb:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-tb:active{background:var(--ci-press)}
+.ci-tb-t{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;color:var(--ci-fg-2);white-space:nowrap}
+.ci-tb-t:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-tb-t .ci-i{width:18px;height:18px}
+.ci-tb[data-cmd=reply],.ci-tb[data-cmd=replyAll],.ci-tb[data-cmd=forward]{color:var(--ci-accent)}
+.ci-tb[data-cmd=delete]:hover{color:var(--ci-danger)}
+.ci-tb.ci-unavail{opacity:.35}
+.ci-split{display:inline-flex;height:32px;margin-right:4px}
+.ci-new{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;background:var(--ci-accent);color:var(--ci-on-accent)!important;
+  border-radius:var(--ci-r) 0 0 var(--ci-r);font-weight:600;font-size:var(--ci-fs);white-space:nowrap;flex:none}
+.ci-newdd{display:inline-flex;align-items:center;justify-content:center;width:26px;height:32px;background:var(--ci-accent);color:var(--ci-on-accent)!important;
+  border-left:1px solid rgba(255,255,255,.45);border-radius:0 var(--ci-r) var(--ci-r) 0;flex:none}
+.ci-new:hover,.ci-newdd:hover{background:var(--ci-accent-hover)}
+.ci-new .ci-i,.ci-newdd .ci-i{width:18px;height:18px;stroke-width:1.8}
+#ci-more{width:32px;height:32px;align-self:center;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2);margin-left:auto}
+#ci-more:hover{background:var(--ci-hover)}
+/* menus (ribbon overflow, split button) */
+.ci-menu{position:fixed;min-width:200px;background:var(--ci-surface);border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r-lg);
+  box-shadow:var(--ci-shadow-2);padding:4px;z-index:var(--ci-z-menu);font-size:var(--ci-fs)}
+.ci-menu button{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 8px;border-radius:var(--ci-r);color:var(--ci-fg);text-align:left}
+.ci-menu button:hover{background:var(--ci-hover)}
+.ci-menu .ci-mi-sep{height:1px;background:var(--ci-stroke);margin:4px 6px}
+
+/* ============ 6. Folder pane (Gmail navigation) ============ */
+body.ci-on div[role=navigation]{position:fixed!important;left:var(--ci-rail-w);top:var(--ci-top);bottom:0;width:var(--ci-folder-w)!important;min-width:0!important;max-width:var(--ci-folder-w)!important;
+  box-sizing:border-box;overflow-y:auto;overflow-x:hidden;background:var(--ci-canvas)!important;z-index:5;padding:6px 8px 16px!important;border:0}
 body.ci-nofolders.ci-on div[role=navigation]{display:none!important}
-body.ci-on div[role=navigation] a.ci-ren{position:relative;background-image:none!important}
-body.ci-on div[role=navigation] .TN:hover{background:var(--ci-hover)!important}
-body.ci-on div[role=navigation] .ain .TN,body.ci-on div[role=navigation] .ain{background:var(--ci-folder-sel)!important;border-radius:4px}
-body.ci-on div[role=navigation] .TN{border-radius:4px}
-body.ci-on div[role=navigation] .ain a.ci-ren{font-weight:600}
-body.ci-on div[role=main]{position:fixed!important;top:var(--ci-top);right:8px;bottom:8px;left:calc(48px + var(--ci-folder-w))!important;box-sizing:border-box;overflow:auto;background:var(--ci-card)!important;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12)}
-body.ci-nofolders.ci-on div[role=main]{left:48px!important}
-body.ci-on div[role=main] table.F,body.ci-on div[role=main] table.F tbody{display:block;width:100%}
-/* Focused / Other strip */
-#ci-focus{display:none}
-#ci-focus{gap:18px;font:600 var(--ci-ui-size) var(--ci-ui-font)}
-#ci-focus button{background:none;border:0;color:var(--ci-sub);font:inherit;padding:6px 2px 8px;cursor:pointer;border-bottom:2px solid transparent}
-#ci-focus button.ci-active{color:var(--ci-fg);border-bottom-color:var(--ci-accent)}
-body.ci-on div[role=main] [role=tablist]{display:none!important}
-body.ci-on div[role=main]>div:first-child{padding-bottom:0}
-body.ci-on div[role=main] table.F{margin-top:36px}
-/* message rows: avatar + 3 lines */
-body.ci-on tr.zA{display:block;position:relative;height:auto;min-height:68px;box-sizing:border-box;padding:8px 76px 8px 60px;background:var(--ci-card)!important;color:var(--ci-fg);border:0;border-left:3px solid transparent;margin:0 6px 1px 6px;border-radius:4px}
-html[data-ci-density=compact] body.ci-on tr.zA{min-height:34px;padding-top:6px;padding-bottom:6px}
-html[data-ci-density=compact] body.ci-on tr.zA .ci-av{width:22px;height:22px;font-size:8pt;top:6px}
-body.ci-on tr.zA>td{display:block;padding:0;border:0;background:none}
-body.ci-on tr.zA>td.PF,body.ci-on tr.zA>td.apU,body.ci-on tr.zA>td.byZ,body.ci-on tr.zA>td.bq4{display:none}
-body.ci-on tr.zA>td.oZ-x3{display:block;position:absolute;left:18px;top:22px;opacity:0;width:20px}
-body.ci-on tr.zA:hover>td.oZ-x3{opacity:1}body.ci-on tr.zA:hover .ci-av{opacity:0}
-.ci-av{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;color:#fff;font:600 9.5pt var(--ci-ui-font);display:flex;align-items:center;justify-content:center;letter-spacing:0}
-body.ci-on tr.zA td.yX,body.ci-on tr.zA td.yX *{font-size:var(--ci-ui-size)}
-body.ci-on tr.zA td.yX{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-body.ci-on tr.zA.zE td.yX,body.ci-on tr.zA.zE td.yX *{font-weight:400;color:var(--ci-fg)}
-body.ci-on tr.zA td.a4W .bog,body.ci-on tr.zA td.a4W .y6 span.bog{display:block;font-size:var(--ci-ui-size);color:var(--ci-accent-fg);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.ci-on tr.zA:not(.zE) td.a4W .bog{font-weight:600}body.ci-on tr.zA.zE td.a4W .bog{color:var(--ci-fg)}
-body.ci-on tr.zA td.a4W .y2{display:block;font-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.ci-on tr.zA td.a4W .y2[data-ci-snip]::before{content:attr(data-ci-snip);font-size:9.5pt;color:var(--ci-sub)}
-body.ci-on tr.zA>td.xW{display:block;position:absolute;right:12px;top:8px;font-size:9pt;color:var(--ci-sub);width:auto}
-body.ci-on tr.zA:not(.zE)>td.xW{color:var(--ci-accent-fg);font-weight:600}
-body.ci-on tr.zA:hover{background:var(--ci-hover)!important}
-body.ci-on tr.zA.x7,body.ci-on tr.zA.ci-selected{background:var(--ci-sel)!important;outline:2px solid var(--ci-selborder);outline-offset:-2px}
-tr.ci-grp{display:block}tr.ci-grp td{display:block;padding:10px 14px 4px 34px;font-weight:400;font-size:9pt;color:var(--ci-sub);background:var(--ci-card);position:relative}
-tr.ci-grp td::before{content:'';position:absolute;left:14px;top:14px;width:6px;height:6px;border-right:1.5px solid var(--ci-sub);border-bottom:1.5px solid var(--ci-sub);transform:rotate(45deg)}
-.ci-div{position:fixed;top:var(--ci-top);bottom:0;width:5px;cursor:col-resize;z-index:1700}.ci-div[data-div=folder]{left:calc(48px + var(--ci-folder-w) - 3px)}
-/* compose */
-.ci-cbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--ci-line);background:var(--ci-card);font:10pt var(--ci-ui-font);color:var(--ci-fg)}
-.ci-cbar input{font:inherit;padding:3px 6px;width:140px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg)}.ci-cbar .ci-cs{width:64px}.ci-cbar .ci-cc{width:34px;padding:0}
-.ci-ctabs{display:flex;gap:4px;padding:4px 10px 0;border-bottom:1px solid var(--ci-line);font:10pt var(--ci-ui-font);color:var(--ci-fg);background:var(--ci-card)}
-.ci-ctabs button{background:none;border:0;padding:6px 12px 8px;font:inherit;color:inherit;position:relative;cursor:pointer}
-.ci-ctabs button.ci-active{font-weight:600}.ci-ctabs button.ci-active::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:2px;background:var(--ci-accent)}
-#ci-fontdlg{position:fixed;top:150px;right:40px;width:460px;background:var(--ci-card);color:var(--ci-fg);border:1px solid var(--ci-line);box-shadow:0 8px 24px rgba(0,0,0,.25);padding:14px;z-index:3000;font:10.5pt var(--ci-ui-font);border-radius:8px}
-#ci-fontdlg .r{display:flex;gap:6px;align-items:center;margin:6px 0}#ci-fontdlg .r b{width:70px}#ci-fontdlg input[data-f=family]{flex:1}#ci-fontdlg input[type=number]{width:60px}
-#ci-fontdlg .pv{margin:10px 0;padding:8px;border:1px solid var(--ci-line)}
-#ci-restore{position:fixed;top:8px;left:50%;z-index:9999;padding:6px 12px}
-tr.ci-grp td{border:0}
-.ci-fb{background:none;border:0;border-radius:4px;padding:3px 9px;color:var(--ci-fg);font:inherit;cursor:pointer}.ci-fb:hover{background:var(--ci-hover)}
-/* Keep Gmail's compose-button wrapper in the layout (zero size) so the button inside it
-   still has a box: Gmail only opens compose from a trusted click on that button. */
-body.ci-on .aic{display:block!important;position:absolute!important;top:0;left:0;width:0!important;height:0!important;overflow:visible!important}
-/* Gmail's own compose button stays in the page as an invisible click target on top of ours:
-   Gmail only opens a composer from a trusted click, so our button must not swallow it. */
-body.ci-on [gh=cm]{display:block!important;position:fixed!important;opacity:0!important;margin:0!important;padding:0!important;pointer-events:auto!important;z-index:2147483001!important;overflow:hidden!important}
-
-body.ci-on tr.zA>td{margin:0!important;padding:0!important}
-body.ci-on tr.zA>td.yf,body.ci-on tr.zA>td:empty{display:none!important}
-body.ci-on tr.zA div.xS,body.ci-on tr.zA div.xT,body.ci-on tr.zA div.y6{margin:0!important;padding:0!important;width:auto!important;max-width:100%}
-body.ci-on tr.zA div.yW{display:block;margin:0!important;padding:0!important}
-/* banner: hide Google header content, keep the account button */
-body.ci-on header[role=banner] *{visibility:hidden!important}
-body.ci-on header[role=banner] [aria-label^="Google Account"],body.ci-on header[role=banner] [aria-label^="Google Account"] *{visibility:visible!important}
-/* Focused/Other lives in Gmail's category-tab strip */
-body.ci-on div.aKh{height:42px!important;min-height:0!important;overflow:hidden}
-body.ci-on div.aKh>table{display:none!important}
-body.ci-on #ci-root #ci-focus{display:none}
-body.ci-on div.aKh #ci-focus{display:flex;position:static;padding:8px 14px 0}
-
-/* ---- v3.1.1 real-Gmail alignment fixes ---- */
-/* nav column: let the width var win over Gmail's min-width */
-body.ci-on div[role=navigation]{min-width:0!important;max-width:var(--ci-folder-w)!important}
-/* renamed folder labels are written into Gmail's own text node by main.js */
-/* unread count: plain grey text, no pill */
-body.ci-on div[role=navigation] div.bsU{background:none!important;border:0!important;box-shadow:none!important;color:var(--ci-sub)!important;font-size:9pt!important;font-weight:400!important;padding:0 2px!important;margin-left:auto!important;min-width:0!important;height:auto!important;line-height:1.2!important}
-/* hide Gmail's right add-on rail and its plus button */
+body.ci-on div[role=navigation],body.ci-on div[role=navigation] a,body.ci-on div[role=navigation] div{color:var(--ci-fg)!important;font-family:var(--ci-font)!important}
+body.ci-on div[role=navigation] a{display:flex!important;align-items:center;gap:10px;height:30px!important;padding:0 8px!important;border-radius:var(--ci-r);
+  font-size:var(--ci-fs)!important;font-weight:400!important;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ci-on div[role=navigation] a:hover{background:var(--ci-hover)!important}
+body.ci-on div[role=navigation] a.ci-ren{font-weight:400}
+body.ci-on div[role=navigation] .ain a,body.ci-on div[role=navigation] a.ain{background:var(--ci-sel)!important;color:var(--ci-fg)!important;font-weight:600!important}
+body.ci-on div[role=navigation] .ain{background:transparent!important}
+body.ci-on div[role=navigation] .ci-folder-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--ci-fg-2);flex:none}
+body.ci-on div[role=navigation] .ci-folder-ico .ci-i{width:17px;height:17px}
+body.ci-on div[role=navigation] .bsU{background:none!important;border:0!important;box-shadow:none!important;color:var(--ci-fg-3)!important;font-size:var(--ci-fs-xs)!important;
+  font-weight:400!important;padding:0!important;margin-left:auto!important;min-width:0!important;height:auto!important;line-height:1.2!important}
+body.ci-on div[role=navigation] .ci-nav-head{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 8px;margin-top:6px;
+  font-size:var(--ci-fs-xs);font-weight:600;letter-spacing:.02em;color:var(--ci-fg-3)!important;text-transform:none}
 body.ci-on div.brC-bsf-aT5-aOt,body.ci-on .aT5-aOt-I.brC-by0-P6-I{display:none!important}
-/* main panel: never taller than the viewport */
-body.ci-on div[role=main]{height:auto!important;max-height:none!important}
-/* selected row: Outlook look = white card with a dark outline */
-body.ci-on tr.zA.yO{background:var(--ci-card)!important;outline:2px solid var(--ci-selborder)!important;outline-offset:-2px;border-left-color:var(--ci-accent)!important}
-/* reading pane: Outlook card + no horizontal overflow */
-body.ci-on div.Nu.S3.aZ6{overflow-x:hidden!important;background:var(--ci-card)!important}
-body.ci-on div.Nu.S3.aZ6 .a3s,body.ci-on div.Nu.S3.aZ6 .a3s *{max-width:100%!important;box-sizing:border-box}
-body.ci-on div.Nu.S3.aZ6 .a3s{overflow-wrap:anywhere;word-break:break-word}
-body.ci-on div.Nu.S3.aZ6 table{max-width:100%!important}
-body.ci-on div.Nu.S3.aZ6 h2.hP{font-size:15pt!important;font-weight:600!important;color:var(--ci-fg)!important;line-height:1.3}
-body.ci-on div.Nu.S3.aZ6 div.gE{padding:10px 0 14px!important}
-body.ci-on div.Nu.S3.aZ6 .gD{color:var(--ci-fg)!important;font-size:var(--ci-ui-size)!important}
+.ci-div{position:fixed;top:var(--ci-top);bottom:0;width:5px;cursor:col-resize;z-index:6;background:transparent}
+.ci-div:hover,.ci-div.ci-dragging{background:var(--ci-accent)}
+.ci-div[data-div=folder]{left:calc(var(--ci-rail-w) + var(--ci-folder-w) - 2px)}
 
-/* hide Gmail's "New" pill (Outlook shows unread as bold only) */
-body.ci-on tr.zA .zF,body.ci-on tr.zA .aOe{display:none!important}
-/* reading pane: clamp Gmail's fixed-width inner wrappers so nothing scrolls sideways */
-body.ci-on div.Nu.S3.aZ6 .a3s{overflow-x:hidden!important}
-body.ci-on div.Nu.S3.aZ6{overflow-x:hidden!important}
-/* ---- dark mode fixes ---- */
-body.ci-on div[role=navigation] span,body.ci-on div[role=navigation] a{color:var(--ci-fg)!important}
-html[data-ci-theme=dark] body.ci-on div[role=navigation] .qj,html[data-ci-theme=dark] body.ci-on div[role=navigation] .qj *{filter:invert(1) hue-rotate(180deg)}
-html[data-ci-theme=dark] body.ci-on div[role=main] .asa,html[data-ci-theme=dark] body.ci-on div[role=main] .T-I-J3{filter:invert(1) hue-rotate(180deg)}
-html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .nH,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .a3s *{background-color:transparent!important;color:var(--ci-fg)}
-html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6{background:var(--ci-card)!important}
-html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .gD,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .g2{color:var(--ci-sub)!important}
-body.ci-on div[role=navigation] .nU,body.ci-on div[role=navigation] .nU *{color:var(--ci-fg)!important}
-body.ci-on div[role=navigation] .TO:hover .nU,body.ci-on div[role=navigation] .TO:hover .nU *{color:var(--ci-fg)!important}
-#ci-tabs button{color:var(--ci-fg)!important}
-html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aHU,html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aHU *{background-color:transparent!important}
-html[data-ci-theme=dark] body.ci-on div.Nu.S3.aZ6 .aHU{border-top:1px solid var(--ci-line)}
-#ci-ribbon{background:var(--ci-bg)}
-html[data-ci-theme=dark] body.ci-on div.nr.wR{background:var(--ci-card)!important;border-top:1px solid var(--ci-line)!important}
-html[data-ci-theme=dark] body.ci-on div.amn{background:transparent!important}
+/* ============ 7. Gmail banner -> account chip only ============ */
+body.ci-on header[role=banner],body.ci-on div[role=banner]{position:fixed!important;top:0;right:0;height:var(--ci-appbar-h)!important;width:56px!important;min-width:0!important;
+  background:transparent!important;z-index:calc(var(--ci-z-chrome) + 1);overflow:visible}
+body.ci-on header[role=banner] *{visibility:hidden!important}
+body.ci-on header[role=banner] a[aria-label^="Google Account"]{visibility:visible!important;opacity:0;width:34px!important;height:34px!important;margin:7px 12px 0 0!important;display:block!important}
 
-/* ================= compose workspace (New Outlook) ================= */
-body.ci-on .M9.ci-cw{position:fixed!important;z-index:1250;background:var(--ci-card)!important;border:1px solid var(--ci-line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.26);overflow:hidden;display:flex;flex-direction:column;min-width:420px}
-body.ci-on .M9.ci-cw .aoI{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%!important;height:100%!important;background:transparent!important}
-body.ci-on .M9.ci-cw table.aoP.aoC{flex:1 1 auto;min-height:0;height:auto!important;width:100%!important}
-body.ci-on .M9.ci-cw table.aoP.aoC>tbody>tr{height:100%}
-body.ci-on .M9.ci-cw td.I5.bzE{height:100%;vertical-align:top}
-body.ci-on .M9.ci-cw form.bAs{background:transparent!important}
-body.ci-on .M9.ci-cw table.iN{height:100%!important}
-body.ci-on .M9.ci-cw table.iN>tbody>tr:first-child{height:100%}
-body.ci-on .M9.ci-cw div.GP{height:100%!important}
-body.ci-on .M9.ci-cw .ZyRVue{height:100%!important}
-body.ci-on .M9.ci-cw div.Am.Al{overflow:auto;padding:2px 16px 12px!important;background:transparent!important;color:var(--ci-fg)}
-/* Gmail's own bottom bar keeps working, parked off-screen */
-body.ci-on .M9.ci-cw div.aDg{position:absolute!important;left:0!important;top:0!important;width:520px!important;height:60px!important;display:block!important;visibility:visible!important;opacity:0!important;z-index:0!important;overflow:hidden!important}
-/* header rows */
-body.ci-on .M9.ci-cw table.GS{border-bottom:1px solid var(--ci-line)}
-body.ci-on .M9.ci-cw div.aoD.az6{border-bottom:1px solid var(--ci-line);padding:0 14px}
-body.ci-on .M9.ci-cw input.aoT{font:var(--ci-ui-size) var(--ci-ui-font)!important;color:var(--ci-fg)!important;background:transparent!important;border:0!important;padding:8px 0!important}
-body.ci-on .M9.ci-cw input.aoT::placeholder{color:var(--ci-sub)}
-/* top bar */
-.ci-cw-top{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--ci-line);flex:none}
+/* ============ 8. Main region: list + reading pane ============ */
+body.ci-on div[role=main]{position:fixed!important;top:var(--ci-top);right:0;bottom:0;left:calc(var(--ci-rail-w) + var(--ci-folder-w))!important;box-sizing:border-box;
+  height:auto!important;max-height:none!important;overflow:hidden!important;background:var(--ci-surface)!important;border-radius:0;box-shadow:none;border-left:1px solid var(--ci-stroke)}
+body.ci-nofolders.ci-on div[role=main]{left:var(--ci-rail-w)!important}
+/* list toolbar */
+body.ci-on div[role=main] .D.E.G-atb{height:40px!important;min-height:40px!important;padding:0 6px!important;border-bottom:1px solid var(--ci-stroke);background:var(--ci-surface)!important;display:flex;align-items:center}
+body.ci-on div[role=main] .D.E.G-atb *{color:var(--ci-fg-2)!important}
+body.ci-on div[role=main] .D.E.G-atb [role=button]:hover{background:var(--ci-hover)!important}
+/* category tabs (Gmail's real Primary/Promotions/Social/Updates) */
+body.ci-on div.aKh{height:38px!important;min-height:38px!important;border-bottom:1px solid var(--ci-stroke)!important;overflow:hidden!important;background:var(--ci-surface)!important}
+body.ci-on div.aKh table{display:none!important}
+body.ci-on div.aKh [role=tablist]{display:flex!important;gap:2px;height:38px;align-items:stretch;padding:0 8px}
+body.ci-on div.aKh [role=tab]{height:100%!important;padding:0 14px!important;display:inline-flex;align-items:center;gap:6px;
+  font-size:var(--ci-fs-sm)!important;color:var(--ci-fg-2)!important;border-radius:0!important;position:relative;background:none!important}
+body.ci-on div.aKh [role=tab][aria-selected=true]{color:var(--ci-fg)!important;font-weight:600}
+body.ci-on div.aKh [role=tab][aria-selected=true]::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:var(--ci-accent)}
+body.ci-on div.aKh [role=tab]:hover{background:var(--ci-hover)!important}
+#ci-focus{display:none!important}
+/* columns */
+body.ci-on div.Nr.UI.Nm.vy{display:flex!important;height:100%;min-height:0;background:var(--ci-surface)!important}
+body.ci-on div.Nu.tf.aZ6{flex:0 0 var(--ci-list-w)!important;min-width:0!important;max-width:60%!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--ci-stroke)!important}
+body.ci-on div.Nt{flex:0 0 4px!important;width:4px!important;background:var(--ci-stroke)!important;cursor:col-resize}
+body.ci-on div.Nu.S3.aZ6{flex:1 1 auto!important;min-width:0!important;overflow-y:auto!important;overflow-x:hidden!important;background:var(--ci-surface)!important;display:flex!important;flex-direction:column}
+
+/* ============ 9. Message list ============ */
+body.ci-on div[role=main] table.F{display:block!important;width:100%!important;border:0!important;margin:0!important;table-layout:auto}
+body.ci-on div[role=main] table.F>tbody{display:block!important;width:100%!important}
+body.ci-on tr.zA{display:block!important;position:relative;height:auto!important;min-height:var(--ci-row-h);box-sizing:border-box;
+  padding:10px 92px 10px 56px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--ci-stroke)!important;border-left:3px solid transparent!important;
+  background:var(--ci-surface)!important;color:var(--ci-fg)!important;cursor:default;border-radius:0!important;outline:0!important}
+html[data-ci-density=compact] body.ci-on tr.zA{min-height:44px;padding-top:7px!important;padding-bottom:7px!important}
+body.ci-on tr.zA:hover{background:var(--ci-hover)!important}
+body.ci-on tr.zA>td{display:block!important;padding:0!important;margin:0!important;border:0!important;background:none!important;height:auto!important;min-width:0}
+body.ci-on tr.zA>td.PF,body.ci-on tr.zA>td.apU,body.ci-on tr.zA>td.byZ,body.ci-on tr.zA>td.bq4,body.ci-on tr.zA>td.yf,body.ci-on tr.zA>td:empty{display:none!important}
+/* avatar */
+.ci-av{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;color:#fff;
+  font:600 11px/1 var(--ci-font);display:flex;align-items:center;justify-content:center;letter-spacing:.01em}
+html[data-ci-density=compact] .ci-av{width:24px;height:24px;font-size:10px}
+/* checkbox over avatar */
+body.ci-on tr.zA>td.oZ-x3{position:absolute!important;left:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;opacity:0;z-index:2}
+body.ci-on tr.zA:hover>td.oZ-x3,body.ci-on tr.zA.ci-sel>td.oZ-x3{opacity:1}
+body.ci-on tr.zA:hover>.ci-av,body.ci-on tr.zA.ci-sel>.ci-av{opacity:0}
+body.ci-on tr.zA>td.oZ-x3 *{color:var(--ci-fg-2)!important}
+/* line 1: sender */
+body.ci-on tr.zA>td.yX{font-size:var(--ci-fs)!important;line-height:18px;font-weight:600;color:var(--ci-fg)!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px!important}
+body.ci-on tr.zA>td.yX *{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
+body.ci-on tr.zA>td.yX .afn{font-size:0!important}
+body.ci-on tr.zA>td.yX .afn span,body.ci-on tr.zA>td.yX .afn .bA4{font-size:var(--ci-fs)!important}
+body.ci-on tr.zA.zE>td.yX{font-weight:700}
+body.ci-on tr.zA .bx0{display:none!important}
+/* lines 2+3: subject and preview */
+body.ci-on tr.zA>td.a4W{display:block!important;min-width:0;overflow:hidden}
+body.ci-on tr.zA>td.a4W .xS,body.ci-on tr.zA>td.a4W .xT,body.ci-on tr.zA>td.a4W .y6{display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:100%!important}
+body.ci-on tr.zA>td.a4W .bog{display:block!important;font-size:var(--ci-fs)!important;line-height:18px;font-weight:400;color:var(--ci-fg)!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ci-on tr.zA.zE>td.a4W .bog{font-weight:600;color:var(--ci-fg)!important}
+body.ci-on tr.zA>td.a4W .y2{display:block!important;font-size:0!important;line-height:17px;color:var(--ci-fg-3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ci-on tr.zA>td.a4W .y2[data-ci-snip]::before{content:attr(data-ci-snip);font-size:var(--ci-fs-sm);color:var(--ci-fg-3)}
+html[data-ci-density=compact] body.ci-on tr.zA>td.a4W .y2{display:none!important}
+/* date + status */
+body.ci-on tr.zA>td.xW{position:absolute!important;right:12px;top:10px;width:auto!important;font-size:var(--ci-fs-xs)!important;color:var(--ci-fg-3)!important;
+  white-space:nowrap;text-align:right}
+body.ci-on tr.zA>td.xW *{font-size:var(--ci-fs-xs)!important;color:inherit!important}
+body.ci-on tr.zA.zE>td.xW{color:var(--ci-accent)!important;font-weight:600}
+/* states: no heavy outlines anywhere */
+body.ci-on tr.zA.x7,body.ci-on tr.zA.ci-sel{background:var(--ci-sel)!important;border-left-color:var(--ci-accent)!important}
+body.ci-on tr.zA.yO{outline:0!important;background:var(--ci-surface)!important}
+body.ci-on tr.zA.yO:hover{background:var(--ci-hover)!important}
+body.ci-on tr.zA:focus-visible{outline:2px solid var(--ci-accent)!important;outline-offset:-2px}
+/* date group headers */
+tr.ci-grp{display:block!important}
+tr.ci-grp td{display:block;padding:12px 14px 4px 16px!important;font-size:var(--ci-fs-xs)!important;font-weight:600;color:var(--ci-fg-3)!important;
+  background:var(--ci-surface)!important;border:0!important;position:relative}
+tr.ci-grp td::before{content:'';position:absolute;left:6px;top:17px;width:5px;height:5px;border-right:1.4px solid var(--ci-fg-3);border-bottom:1.4px solid var(--ci-fg-3);transform:rotate(45deg)}
+
+/* ============ 10. Reading pane ============ */
+body.ci-on div.Nu.S3.aZ6{font-size:var(--ci-fs);color:var(--ci-fg)}
+body.ci-on div.Nu.S3.aZ6 .a3s{max-width:100%!important;overflow-x:hidden!important;overflow-wrap:anywhere;word-break:break-word;font-size:var(--ci-fs)!important;color:var(--ci-fg)!important}
+body.ci-on div.Nu.S3.aZ6 .a3s *{max-width:100%!important;box-sizing:border-box}
+body.ci-on div.Nu.S3.aZ6 .a3s img{height:auto!important}
+body.ci-on div.Nu.S3.aZ6 .a3s table{max-width:100%!important}
+body.ci-on div.Nu.S3.aZ6 h2.hP{font-family:var(--ci-font)!important;font-size:20px!important;line-height:1.3!important;font-weight:600!important;color:var(--ci-fg)!important;padding:0!important;margin:0!important}
+body.ci-on div.Nu.S3.aZ6 div.gE{padding:14px 20px 10px!important;border-bottom:1px solid var(--ci-stroke)!important;margin:0!important}
+body.ci-on div.Nu.S3.aZ6 div.gD{font-size:var(--ci-fs-sm)!important;color:var(--ci-fg-2)!important}
+body.ci-on div.Nu.S3.aZ6 .adn.ads{font-size:var(--ci-fs-sm)!important;color:var(--ci-fg-2)!important}
+/* reading-pane action buttons: Outlook pills */
+body.ci-on div.Nu.S3.aZ6 [role=button][data-tooltip^="Reply"],body.ci-on div.Nu.S3.aZ6 [role=button][data-tooltip^="Forward"],
+body.ci-on div.Nu.S3.aZ6 [role=button][aria-label^="Reply"],body.ci-on div.Nu.S3.aZ6 [role=button][aria-label^="Forward"]{
+  border:1px solid var(--ci-stroke-strong)!important;border-radius:var(--ci-r)!important;padding:0 10px!important;height:30px!important;background:var(--ci-surface)!important}
+body.ci-on div.Nu.S3.aZ6 [role=button][data-tooltip^="Reply"]:hover,body.ci-on div.Nu.S3.aZ6 [role=button][aria-label^="Reply"]:hover{background:var(--ci-hover)!important}
+/* empty state */
+body.ci-on div.Nu.S3.aZ6.ci-isempty>*:not(#ci-empty){display:none!important}
+body.ci-on div.Nu.S3.aZ6.ci-isempty{display:flex!important;align-items:center!important;justify-content:center!important}
+#ci-empty{display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ci-fg-3);text-align:center;padding:24px}
+body.ci-on div.Nu.S3.aZ6.ci-isempty #ci-empty{display:flex}
+#ci-empty .ci-empty-ico{width:56px;height:56px;border-radius:50%;background:var(--ci-surface-3);display:flex;align-items:center;justify-content:center;color:var(--ci-fg-3)}
+#ci-empty .ci-empty-ico .ci-i{width:26px;height:26px}
+#ci-empty h3{margin:4px 0 0;font-size:16px;font-weight:600;color:var(--ci-fg)}
+#ci-empty p{margin:0;font-size:var(--ci-fs-sm);max-width:320px;line-height:1.45}
+#ci-empty button{margin-top:6px;height:30px;padding:0 14px;background:var(--ci-accent);color:#fff;border-radius:var(--ci-r);font-weight:600}
+#ci-empty button:hover{background:var(--ci-accent-hover)}
+
+/* ============ 11. Compose workspace ============ */
+body.ci-on .M9.ci-cw{position:fixed!important;left:calc(var(--ci-rail-w) + var(--ci-folder-w) + var(--ci-list-w) + 4px)!important;top:var(--ci-top)!important;right:0!important;bottom:0!important;
+  width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;
+  border-left:1px solid var(--ci-stroke)!important;background:var(--ci-surface)!important;z-index:4!important;display:flex!important;flex-direction:column;overflow:hidden!important}
+body.ci-nofolders.ci-on .M9.ci-cw{left:calc(var(--ci-rail-w) + var(--ci-list-w) + 4px)!important}
+body.ci-on .M9.ci-cw.ci-cw-expand{left:var(--ci-rail-w)!important;top:var(--ci-top)!important}
+body.ci-on .M9.ci-cw .aoI{width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;display:flex!important;flex-direction:column;height:100%!important;overflow:hidden!important;background:var(--ci-surface)!important}
+body.ci-on .M9.ci-cw .aoP.aoC{width:100%!important;min-width:0!important;display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;border:0!important;background:var(--ci-surface)!important}
+body.ci-on .M9.ci-cw .aoP.aoC>tbody{display:flex!important;flex-direction:column;width:100%!important;min-height:0;flex:1 1 auto}
+body.ci-on .M9.ci-cw .aoP.aoC>tbody>tr{display:flex!important;flex-direction:column;width:100%!important;min-height:0}
+body.ci-on .M9.ci-cw .aoP.aoC td{display:block!important;width:100%!important;padding:0!important;border:0!important}
+/* top bar: send + tools */
+.ci-cw-top{display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;border-bottom:1px solid var(--ci-stroke);background:var(--ci-surface);flex:none}
 .ci-cw-send{display:inline-flex;height:32px}
-.ci-cw-sendmain{display:inline-flex;align-items:center;gap:7px;background:var(--ci-accent);color:#fff;border:0;border-radius:4px 0 0 4px;padding:0 14px;font:600 var(--ci-ui-size) var(--ci-ui-font);cursor:pointer}
-.ci-cw-sendmain .ci-i{width:17px;height:17px}
-.ci-cw-sendmore{background:var(--ci-accent);color:#fff;border:0;border-left:1px solid rgba(255,255,255,.45);border-radius:0 4px 4px 0;padding:0 5px;cursor:pointer;display:inline-flex;align-items:center}
-.ci-cw-sendmore .ci-i{width:13px;height:13px}
-.ci-cw-sendmain:hover,.ci-cw-sendmore:hover{filter:brightness(1.08)}
+.ci-cw-sendmain{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px;background:var(--ci-accent);color:var(--ci-on-accent)!important;
+  border-radius:var(--ci-r) 0 0 var(--ci-r);font-weight:600;white-space:nowrap}
+.ci-cw-senddd{display:inline-flex;align-items:center;justify-content:center;width:26px;height:32px;background:var(--ci-accent);color:var(--ci-on-accent)!important;
+  border-left:1px solid rgba(255,255,255,.45);border-radius:0 var(--ci-r) var(--ci-r) 0}
+.ci-cw-sendmain:hover,.ci-cw-senddd:hover{background:var(--ci-accent-hover)}
 .ci-cw-tools{display:flex;align-items:center;gap:2px;margin-left:auto}
-.ci-cw-tools .ci-rb{width:30px;height:30px}
-/* tabs + panels */
-.ci-cw-ribbon{flex:none;border-bottom:1px solid var(--ci-line)}
-.ci-cw-tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--ci-line)}
-.ci-cw-tab{border:0;background:none;padding:7px 12px 6px;font:var(--ci-ui-size) var(--ci-ui-font);color:var(--ci-fg);cursor:pointer;position:relative}
-.ci-cw-tab.on{font-weight:600;color:var(--ci-accent-fg)}
-.ci-cw-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ci-accent);border-radius:2px}
-.ci-cw-panel{display:flex;align-items:stretch;gap:2px;padding:4px 8px;min-height:52px;flex-wrap:wrap}
-.ci-cw-grp{display:flex;flex-direction:column;justify-content:space-between;padding:2px 6px;border-right:1px solid var(--ci-line)}
-.ci-cw-grp:last-child{border-right:0}
-.ci-cw-grp-b{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-.ci-cw-grp-l{font-size:7.5pt;color:var(--ci-sub);text-align:center;padding-top:2px;white-space:nowrap}
-.ci-rb{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:none;color:var(--ci-fg);cursor:pointer}
-.ci-rb:hover{background:var(--ci-hover)}
-.ci-rb .ci-i{width:17px;height:17px}
-.ci-rb-menu{width:20px}
-.ci-rb-menu .ci-i{width:12px;height:12px}
+.ci-cw-tools .ci-rb{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2);border-radius:var(--ci-r)}
+.ci-cw-tools .ci-rb:hover{background:var(--ci-hover);color:var(--ci-fg)}
+/* recipient + subject fields */
+body.ci-on .M9.ci-cw .aoD,body.ci-on .M9.ci-cw .aoT,body.ci-on .M9.ci-cw .aoE,body.ci-on .M9.ci-cw .aZ6{font-family:var(--ci-font)!important;font-size:var(--ci-fs)!important}
+body.ci-on .M9.ci-cw .aoD{padding:0 12px!important;min-height:38px;border-bottom:1px solid var(--ci-stroke)!important;display:flex!important;align-items:center;gap:6px}
+body.ci-on .M9.ci-cw .aoD *{color:var(--ci-fg)!important;font-size:var(--ci-fs)!important}
+body.ci-on .M9.ci-cw .aoD input,body.ci-on .M9.ci-cw input[name=subjectbox],body.ci-on .M9.ci-cw input[name=subject]{
+  border:0!important;background:transparent!important;height:30px!important;padding:0 6px!important;font-family:var(--ci-font)!important;font-size:var(--ci-fs)!important;color:var(--ci-fg)!important;outline:0!important;box-shadow:none!important}
+body.ci-on .M9.ci-cw .aoD input:focus,body.ci-on .M9.ci-cw input[name=subjectbox]:focus{outline:0!important}
+body.ci-on .M9.ci-cw .aoD [role=button],body.ci-on .M9.ci-cw .aoD .aB{color:var(--ci-accent)!important;font-size:var(--ci-fs-sm)!important}
+body.ci-on .M9.ci-cw .aYF,body.ci-on .M9.ci-cw .aoT{border-bottom:1px solid var(--ci-stroke)!important;padding:0 12px!important;min-height:38px}
+/* compose tabs */
+.ci-ctabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--ci-stroke);background:var(--ci-surface);flex:none;height:36px;align-items:stretch}
+.ci-ctabs button{height:100%;padding:0 12px;font-size:var(--ci-fs-sm);color:var(--ci-fg-2);position:relative;border-radius:0}
+.ci-ctabs button:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-ctabs button.ci-active{color:var(--ci-fg);font-weight:600}
+.ci-ctabs button.ci-active::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:var(--ci-accent)}
+/* compose ribbon */
+.ci-cw-panel{display:flex;align-items:stretch;gap:0;height:64px;padding:0 8px;border-bottom:1px solid var(--ci-stroke);background:var(--ci-surface-2);flex:none;overflow:hidden}
+.ci-cw-grp{display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px 2px;flex:none}
+.ci-cw-grp+.ci-cw-grp{border-left:1px solid var(--ci-stroke)}
+.ci-cw-grp-b{display:flex;align-items:center;gap:2px;flex:1;min-height:30px}
+.ci-cw-grp-l{font-size:10px;color:var(--ci-fg-3);text-align:center;line-height:12px;padding-top:1px;white-space:nowrap}
+.ci-rb{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2);border-radius:var(--ci-r);position:relative}
+.ci-rb:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-rb .ci-i{width:18px;height:18px}
+.ci-cw-fam{width:132px!important;height:26px!important;font-size:var(--ci-fs-sm)!important;border:1px solid var(--ci-stroke-strong)!important;border-radius:var(--ci-r)!important;background:var(--ci-surface)!important;padding:0 6px!important}
+.ci-cw-size{width:56px!important;height:26px!important;font-size:var(--ci-fs-sm)!important;border:1px solid var(--ci-stroke-strong)!important;border-radius:var(--ci-r)!important;background:var(--ci-surface)!important;padding:0 4px!important;text-align:center}
+.ci-cw-unit{font-size:var(--ci-fs-xs);color:var(--ci-fg-3);margin-left:2px}
+.ci-cw-color{width:28px;height:26px;padding:0;border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r);background:var(--ci-surface)}
 .ci-cw-menuwrap{position:relative;display:inline-flex}
-.ci-cw-menu{display:none;position:absolute;top:100%;left:0;z-index:20;background:var(--ci-card);border:1px solid var(--ci-line);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.2);min-width:150px;padding:3px}
+.ci-cw-menu{position:absolute;top:32px;left:0;min-width:170px;background:var(--ci-surface);border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r-lg);
+  box-shadow:var(--ci-shadow-2);padding:4px;display:none;z-index:var(--ci-z-menu)}
 .ci-cw-menu.on{display:block}
-.ci-cw-mi{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:6px 10px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.ci-cw-mi{display:block;width:100%;text-align:left;height:28px;padding:0 8px;font-size:var(--ci-fs-sm);color:var(--ci-fg);border-radius:var(--ci-r)}
 .ci-cw-mi:hover{background:var(--ci-hover)}
-.ci-cw-fam{width:118px;height:26px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:0 4px}
-.ci-cw-size{width:48px;height:26px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:0 2px 0 4px}
-.ci-cw-unit{font-size:9pt;color:var(--ci-sub);margin-left:1px}
-.ci-cw-color{width:26px;height:26px;padding:0;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);cursor:pointer}
-.ci-cw-note{font-size:9pt;color:var(--ci-sub);align-self:center;padding:0 8px}
-.ci-cw-toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#323130;color:#fff;font:var(--ci-ui-size) var(--ci-ui-font);padding:8px 14px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:30}
-.ci-cw-toast.on{opacity:1}
-/* dark */
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw{background:var(--ci-card)!important;border-color:var(--ci-line)}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al,html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al *{color:var(--ci-fg)}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-fam,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-size{background:#1b1b1b;border-color:#4a4a4a;color:var(--ci-fg)}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-menu{background:#252525;border-color:#4a4a4a}
-/* keep Gmail's header rows at their natural height inside the flex workspace */
-body.ci-on .M9.ci-cw td.I5.bzE{display:flex!important;flex-direction:column;height:100%}
-body.ci-on .M9.ci-cw form.bAs{flex:none!important}
-body.ci-on .M9.ci-cw .ci-cw-ribbon{flex:none!important}
-body.ci-on .M9.ci-cw table.iN{flex:1 1 auto!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column}
-body.ci-on .M9.ci-cw table.iN>tbody{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
-body.ci-on .M9.ci-cw table.iN>tbody>tr:first-child{flex:1 1 auto;min-height:0;height:auto!important}
-body.ci-on .M9.ci-cw table.iN td.GQ{height:100%!important}
-/* composer header rows: Outlook-like fields */
-body.ci-on .M9.ci-cw table.GS{min-height:40px}
-body.ci-on .M9.ci-cw table.GS td.eV{padding:0 12px!important}
-body.ci-on .M9.ci-cw div.aUy{min-height:38px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-body.ci-on .M9.ci-cw input.agP{font:var(--ci-ui-size) var(--ci-ui-font)!important;color:var(--ci-fg)!important;background:transparent!important}
-body.ci-on .M9.ci-cw div.aoD.az6{min-height:38px;display:flex;align-items:center}
-body.ci-on .M9.ci-cw .M9{border-radius:0}
-body.ci-on .M9.ci-cw::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;border:1px solid var(--ci-line)}
-/* ribbon: one scrollable row instead of wrapping into three */
-body.ci-on .M9.ci-cw .ci-cw-panel{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:56px;max-height:64px;scrollbar-width:thin}
-body.ci-on .M9.ci-cw .ci-cw-grp{flex:none}
-body.ci-on .M9.ci-cw .ci-cw-grp-l{line-height:1}
-body.ci-on .M9.ci-cw div.Am.Al{min-height:0!important;max-height:none!important}
-body.ci-on .M9.ci-cw div.GP,body.ci-on .M9.ci-cw .ZyRVue{min-height:0!important;overflow:hidden}
-/* ribbon overflow */
-body.ci-on .M9.ci-cw .ci-cw-ovf{position:relative;border-right:0}
-body.ci-on .M9.ci-cw .ci-cw-ovfbtn{width:24px;height:24px}
-body.ci-on .M9.ci-cw .ci-cw-ovfmenu{top:100%;left:auto;right:0;min-width:210px;max-height:320px;overflow:visible;padding:4px}
-body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp{flex-direction:row;align-items:center;justify-content:flex-start;border-right:0;border-bottom:1px solid var(--ci-line);padding:3px 2px;gap:4px}
-body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp:last-child{border-bottom:0}
-body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp-l{display:none}
-body.ci-on .M9.ci-cw .ci-cw-ovfmenu .ci-cw-grp-b{flex-wrap:nowrap}
-/* Outlook-style recipient chips */
-body.ci-on .M9.ci-cw .afV{background:var(--ci-card)!important;border:1px solid var(--ci-line)!important;border-radius:12px!important;padding:0 8px 0 3px!important;height:24px!important;display:inline-flex!important;align-items:center!important;gap:4px!important;font-size:9.5pt!important;color:var(--ci-text)!important;margin:2px 4px 2px 0!important;max-width:100%!important}
-body.ci-on .M9.ci-cw .afV .aLO,body.ci-on .M9.ci-cw .afV .afD,body.ci-on .M9.ci-cw .afV .afH{width:18px!important;height:18px!important;border-radius:50%!important;min-width:18px!important}
-body.ci-on .M9.ci-cw .afV .afH{object-fit:cover}
-body.ci-on .M9.ci-cw .aUy{min-height:30px!important}
-/* dark mode: composer surfaces */
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.GS{background:#1f1f1f!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.GS input,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.GS textarea{background:transparent!important;color:#e8e8e8!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aUy,html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.aoD{background:#1f1f1f!important;border-color:#3a3a3a!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.GP,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ZyRVue,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.iN,html[data-ci-theme=dark] body.ci-on .M9.ci-cw td.GQ{background:#1f1f1f!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al{background:#1f1f1f!important;color:#e8e8e8!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw div.Am.Al *{color:inherit}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .afV{background:#333!important;border-color:#555!important;color:#eee!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .gO,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aQY{color:#cfcfcf!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-tab{color:#cfcfcf}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .ci-cw-tab.on{color:#6cb4ff}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw td.I5.bzE,html[data-ci-theme=dark] body.ci-on .M9.ci-cw form.bAs,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aoI,html[data-ci-theme=dark] body.ci-on .M9.ci-cw table.aoP{background:#1f1f1f!important;border-color:#3a3a3a!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aUy{background:#1f1f1f!important}
-html[data-ci-theme=dark] body.ci-on .M9.ci-cw .agh,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .aGb,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .afx,html[data-ci-theme=dark] body.ci-on .M9.ci-cw .agb{background:#1f1f1f!important;color:#e8e8e8!important}
-
-/* ---------- 3.3.0: signature, emoji picker, recipient row fit ---------- */
-.ci-cw-sig{white-space:pre-wrap}
-.ci-cw-emojis{position:absolute;z-index:30;display:none;grid-template-columns:repeat(8,26px);gap:2px;background:var(--ci-card);border:1px solid var(--ci-line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:6px;max-height:214px;overflow:auto}
+/* editor */
+body.ci-on .M9.ci-cw div[aria-label="Message Body"],body.ci-on .M9.ci-cw .Am.Al{flex:1 1 auto;min-height:200px;padding:16px 18px!important;font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif!important;
+  font-size:11pt!important;line-height:1.5;color:var(--ci-fg)!important;overflow-y:auto;background:var(--ci-surface)}
+body.ci-on .M9.ci-cw div[aria-label="Message Body"]:focus{outline:0!important}
+/* emoji + picture pickers */
+.ci-cw-emojis{position:absolute;display:none;width:322px;max-height:220px;overflow-y:auto;background:var(--ci-surface);border:1px solid var(--ci-stroke-strong);
+  border-radius:var(--ci-r-lg);box-shadow:var(--ci-shadow-2);padding:6px;z-index:var(--ci-z-menu);grid-template-columns:repeat(10,1fr);gap:2px}
 .ci-cw-emojis.on{display:grid}
-.ci-cw-emj{width:26px;height:26px;border:0;background:none;font-size:16px;line-height:1;cursor:pointer;border-radius:4px;padding:0;color:inherit}
+.ci-cw-emj{width:30px;height:30px;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:var(--ci-r);
+  font-family:var(--ci-font-emoji)!important;color:var(--ci-fg)}
 .ci-cw-emj:hover{background:var(--ci-hover)}
-.ci-cw-sigset{display:flex;flex-direction:column;gap:6px;padding:6px 12px 2px;flex:1 1 240px;min-width:230px}
-.ci-cw-sigtext{width:100%;min-height:56px;resize:vertical;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-card);color:var(--ci-fg);font:var(--ci-ui-size) var(--ci-ui-font);padding:6px}
-.ci-cw-sigrow{display:flex;gap:14px;flex-wrap:wrap;font:var(--ci-ui-size) var(--ci-ui-font);color:var(--ci-fg)}
-.ci-cw-sigchk{display:flex;align-items:center;gap:4px;cursor:pointer}
-html[data-ci-theme=dark] .ci-cw-emojis{background:#252525;border-color:#4a4a4a}
-body.ci-on .M9.ci-cw table.IG{width:100%!important;table-layout:auto!important}
-body.ci-on .M9.ci-cw td.Iy{max-width:none!important;min-width:0!important}
-body.ci-on .M9.ci-cw td.bzg{max-width:78px;overflow:hidden}
-body.ci-on .M9.ci-cw .ci-cw-panel[data-panel=options]{flex-wrap:wrap;max-height:none;overflow:visible;align-items:flex-start;row-gap:4px}
-body.ci-on .M9.ci-cw .ci-cw-panel[data-panel=options] .ci-cw-note{flex:1 1 100%;padding:2px 8px}
-.ci-cw-sigset .ci-cw-grp-l{display:block;margin:0 0 4px}
+.ci-cw-toast{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;background:#323130;color:#fff;padding:8px 14px;border-radius:var(--ci-r);font-size:var(--ci-fs-sm);
+  box-shadow:var(--ci-shadow-2);opacity:0;pointer-events:none;transition:opacity .15s;z-index:var(--ci-z-menu);max-width:80%}
+.ci-cw-toast.on{opacity:1}
+/* Gmail's own bottom send bar stays hidden; our Send is the one in use */
+body.ci-on .M9.ci-cw div.aDg{display:none!important}
+/* Gmail's minimized/docked composer must not float over the workspace */
+body.ci-on .M9.ci-cw ~ .M9,body.ci-on .no.ci-docked{display:none!important}
+
+/* ============ 12. Dialogs ============ */
+#ci-fontdlg{position:fixed;top:calc(var(--ci-top) + 8px);right:16px;width:460px;background:var(--ci-surface);color:var(--ci-fg);border:1px solid var(--ci-stroke-strong);
+  box-shadow:var(--ci-shadow-2);padding:14px;z-index:var(--ci-z-menu);font-size:var(--ci-fs);border-radius:var(--ci-r-lg)}
+#ci-fontdlg h3{margin:0 0 4px;font-size:15px}
+#ci-fontdlg .r{display:flex;gap:6px;align-items:center;margin:6px 0}
+#ci-fontdlg .r b{width:80px;font-weight:600;font-size:var(--ci-fs-sm)}
+#ci-fontdlg input[data-f=family]{flex:1;height:28px}
+#ci-fontdlg input[type=number]{width:60px;height:28px}
+#ci-fontdlg .pv{margin:10px 0;padding:10px;border:1px solid var(--ci-stroke);border-radius:var(--ci-r);background:var(--ci-surface-2)}
+#ci-fontdlg button{height:28px;padding:0 12px;border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r);background:var(--ci-surface);font-size:var(--ci-fs-sm)}
+#ci-fontdlg button:hover{background:var(--ci-hover)}
+#ci-restore{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;padding:6px 12px;border-radius:var(--ci-r);background:var(--ci-accent);color:#fff;font-size:var(--ci-fs-sm)}
+
+/* ============ 13. Gmail leftovers we keep but neutralize ============ */
+body.ci-on .aic{display:block!important;position:absolute!important;top:0;left:0;width:0!important;height:0!important;overflow:visible!important}
+body.ci-on [gh=cm]{display:block!important;position:fixed!important;opacity:0!important;margin:0!important;padding:0!important;pointer-events:auto!important;
+  z-index:2147483001!important;overflow:hidden!important}
+
+/* ============ 14. Responsive ============ */
+@media (max-width:1280px){
+  :root{--ci-folder-w:220px;--ci-list-w:440px}
+  .ci-acct-mail{display:none}
+}
+@media (max-width:1100px){
+  :root{--ci-folder-w:200px;--ci-list-w:400px;--ci-row-h:70px}
+  .ci-brandname{display:none}
+  #ci-acct{max-width:40px}
+}
+@media (max-width:900px){
+  :root{--ci-list-w:340px;--ci-cmd-h:52px}
+}
+@media (max-height:700px){
+  :root{--ci-cmd-h:52px}
+}
+
+/* ============ 15. Compose internals (class names emitted by compose.js) ============ */
+body.ci-on .M9.ci-cw .ci-cw-ribbon{flex:none;background:var(--ci-surface)}
+.ci-cw-tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--ci-stroke);background:var(--ci-surface);height:36px;align-items:stretch;flex:none}
+.ci-cw-tab{height:100%;padding:0 12px;font-size:var(--ci-fs-sm);color:var(--ci-fg-2);position:relative;border-radius:0}
+.ci-cw-tab:hover{background:var(--ci-hover);color:var(--ci-fg)}
+.ci-cw-tab.on{color:var(--ci-fg);font-weight:600}
+.ci-cw-tab.on::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:var(--ci-accent)}
+.ci-cw-panels{display:flex;flex-direction:column;flex:none;background:var(--ci-surface-2);border-bottom:1px solid var(--ci-stroke)}
+.ci-cw-panel{display:flex;align-items:stretch;height:64px;padding:0 8px;overflow:hidden;gap:0}
+.ci-cw-panel[data-panel=options]{height:auto;min-height:64px;padding:6px 8px;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.ci-cw-note{font-size:11px;color:var(--ci-fg-3);max-width:420px;line-height:1.35;padding:6px 4px}
+.ci-cw-sigset{display:flex;flex-direction:column;gap:4px;min-width:260px;max-width:420px;flex:1}
+.ci-cw-sigtext{width:100%;min-height:44px;font-family:var(--ci-font);font-size:var(--ci-fs-sm);border:1px solid var(--ci-stroke-strong);border-radius:var(--ci-r);padding:4px 6px;resize:vertical;background:var(--ci-surface);color:var(--ci-fg)}
+.ci-cw-sigrow{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--ci-fg-2)}
+.ci-cw-sigchk{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ci-cw-sendmore{display:inline-flex;align-items:center;justify-content:center;width:26px;height:32px;background:var(--ci-accent);color:var(--ci-on-accent)!important;border-left:1px solid rgba(255,255,255,.45);border-radius:0 var(--ci-r) var(--ci-r) 0}
+.ci-cw-sendmore:hover{background:var(--ci-accent-hover)}
+.ci-cw-ovf{position:relative;display:flex;align-items:center;padding:0 4px}
+.ci-cw-ovfbtn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--ci-fg-2);border-radius:var(--ci-r)}
+.ci-cw-ovfbtn:hover{background:var(--ci-hover)}
+.ci-cw-ovfmenu{top:32px;right:0;left:auto}
+.ci-cw-grp-b{flex-wrap:nowrap}
+/* list splitter is ours */
+body.ci-on div.Nt{pointer-events:none!important}
+.ci-div[data-div=list]{left:calc(var(--ci-rail-w) + var(--ci-folder-w) + var(--ci-list-w) - 2px)}
+body.ci-nofolders.ci-on .ci-div[data-div=list]{left:calc(var(--ci-rail-w) + var(--ci-list-w) - 2px)}
+
+/* ============ 16. Folder pane: drop Gmail's own glyph, keep ours ============ */
+body.ci-on div[role=navigation] .qj{display:none!important}
+body.ci-on div[role=navigation] .TN{display:flex;align-items:center;gap:0;padding:0!important;min-height:30px}
+body.ci-on div[role=navigation] .aio{display:flex!important;align-items:center;width:100%!important;min-width:0}
+body.ci-on div[role=navigation] .aio>span:first-child{flex:1 1 auto;min-width:0;display:flex}
+body.ci-on div[role=navigation] .aio>span:first-child>a{flex:1 1 auto;min-width:0}
+body.ci-on div[role=navigation] .nL{display:none!important}
+
+/* ============ 17. Compose: reset Gmail's default control styling ============ */
+:where(body.ci-on .M9.ci-cw) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:var(--ci-r)}
+:where(body.ci-on .M9.ci-cw) button:focus-visible{outline:2px solid var(--ci-accent);outline-offset:1px}
+:where(body.ci-on .M9.ci-cw) input[type=text],:where(body.ci-on .M9.ci-cw) input[type=email],:where(body.ci-on .M9.ci-cw) textarea{
+  font:inherit;border:0;background:transparent;color:var(--ci-fg);outline:0;box-shadow:none}
+/* list toolbar and category strip belong to the list column only */
+body.ci-on div[role=main] .D.E.G-atb{width:calc(var(--ci-list-w) + 4px)!important;max-width:100%}
+body.ci-on div.aKh{width:calc(var(--ci-list-w) + 4px)!important;max-width:100%}
+/* recipient / subject fields read as Outlook fields */
+body.ci-on .M9.ci-cw .aoD{border-bottom:1px solid var(--ci-stroke)!important;padding:0 14px!important;min-height:40px!important;display:flex!important;align-items:center!important;gap:8px!important}
+body.ci-on .M9.ci-cw .aoD>span:first-child,body.ci-on .M9.ci-cw .aoD>label{color:var(--ci-fg-2)!important;font-size:var(--ci-fs-sm)!important;min-width:38px}
+body.ci-on .M9.ci-cw .aoD input{flex:1 1 auto!important;min-width:120px;height:30px!important;border:0!important;background:transparent!important;font-size:var(--ci-fs)!important;padding:0!important}
+body.ci-on .M9.ci-cw .aoD input::placeholder{color:var(--ci-fg-3)}
+body.ci-on .M9.ci-cw .aoT,body.ci-on .M9.ci-cw input[name=subjectbox]{border:0!important;background:transparent!important;font-size:var(--ci-fs)!important;padding:0 14px!important;height:38px!important;width:100%!important;color:var(--ci-fg)!important}
+body.ci-on .M9.ci-cw .aoT::placeholder,body.ci-on .M9.ci-cw input[name=subjectbox]::placeholder{color:var(--ci-fg-3)}
+body.ci-on .M9.ci-cw .aoD.az6,body.ci-on .M9.ci-cw .aoD.aQY{border-bottom:1px solid var(--ci-stroke)!important}
+
+/* ============ 18. Compose field rows: one line each ============ */
+body.ci-on .M9.ci-cw .aoD.hl{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;min-height:42px!important}
+body.ci-on .M9.ci-cw .aoD .oL.aDm{white-space:nowrap;color:var(--ci-fg-3)!important;font-size:var(--ci-fs)!important;padding:0 4px;flex:none}
+body.ci-on .M9.ci-cw .aoD .bgW{flex:1 1 auto;min-width:0;display:flex;align-items:center}
+body.ci-on .M9.ci-cw .aoD [contenteditable=true]{flex:1 1 auto;min-width:80px;font-size:var(--ci-fs)!important;color:var(--ci-fg)!important;outline:0}
+body.ci-on .M9.ci-cw .aoI table,body.ci-on .M9.ci-cw .aoI td{width:100%!important;max-width:100%!important;box-sizing:border-box}
+body.ci-on .M9.ci-cw .aoI>div,body.ci-on .M9.ci-cw .aoP{width:100%!important;max-width:100%!important}
+.ci-cw-fam{width:112px!important}
+.ci-cw-size{width:48px!important}
+.ci-cw-grp{padding:4px 4px 2px}
+
+/* recipient row: an explicit To label, chips beside it */
+body.ci-on .M9.ci-cw .aoD.hl{padding-left:14px!important}
+body.ci-on .M9.ci-cw .aoD .oL.aDm{display:none!important}
+body.ci-on .M9.ci-cw .ci-cw-top{width:100%!important;box-sizing:border-box;overflow:hidden}
+body.ci-on .M9.ci-cw .ci-cw-tools{flex:none}
+
+/* ============ 19. Reading pane: keep email tables intact, scroll only if needed ============ */
+body.ci-on div.Nu.S3.aZ6 .a3s table,body.ci-on div.Nu.S3.aZ6 .a3s td,body.ci-on div.Nu.S3.aZ6 .a3s th{max-width:none!important}
+body.ci-on div.Nu.S3.aZ6 .a3s{overflow-x:auto!important}
+body.ci-on div.Nu.S3.aZ6 .a3s img{max-width:100%!important;height:auto!important}
+body.ci-on div.Nu.S3.aZ6 .a3s pre{white-space:pre-wrap!important;word-break:break-word}
+body.ci-on div.Nu.S3.aZ6 .hP+.hp,body.ci-on div.Nu.S3.aZ6 .hP .hp{color:var(--ci-fg-3)!important}
