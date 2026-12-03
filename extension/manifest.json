@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Clean Inbox for Gmail",
   "short_name": "Clean Inbox",
-  "version": "3.0.0",
-  "description": "An independent extension by Tsuki Studio that gives Gmail a New Outlook style layout, ribbon, and exact font control. Not affiliated with Microsoft or Google.",
+  "version": "3.2.1",
+  "description": "New Outlook-style Gmail: folders, reading pane, and a full composition workspace.",
   "permissions": [
     "storage"
   ],
