@@ -165,14 +165,50 @@ CI.cw.cmd = {
     const bar = dlg.querySelector('div.aDg');
     const chev = bar && [...bar.querySelectorAll('[aria-label]')].find(e => /More send options/i.test(e.getAttribute('aria-label') || ''));
     if (!chev) { CI.cw.toast(dlg, 'Gmail send options are not available right now.'); return; }
-    setTimeout(() => chev.click(), 60);
+    CI.cw.pressSeq(chev);
     let tries = 0;
     const pick = () => {
-      const item = [...document.querySelectorAll('[role=menuitem]')].filter(e => e.offsetParent && /Schedule send/i.test(e.textContent || ''))[0];
-      if (item) { item.click(); return; }
-      if (++tries < 6) setTimeout(pick, 250); else CI.cw.toast(dlg, 'Schedule menu did not open.');
+      const menu = [...document.querySelectorAll('[role=menu].J-M')].filter(e => e.offsetParent && /schedule send/i.test(e.textContent || ''))[0];
+      const item = menu && ([...menu.querySelectorAll('[role=menuitem],.J-N')][0] || menu);
+      if (item) { CI.cw.pressSeq(item); return; }
+      if (++tries < 8) setTimeout(pick, 300); else CI.cw.toast(dlg, 'Gmail did not open its schedule menu.');
     };
-    setTimeout(pick, 700);
+    setTimeout(pick, 400);
+  },
+  signature: (dlg) => {
+    const S = CI.cw.SIG();
+    if (!S.text.trim()) { CI.cw.toast(dlg, 'No signature saved yet. Add one in the Options tab.'); return; }
+    CI.cw.insertTextLines(dlg, S.text);
+  },
+  emoji: (dlg, btn) => CI.cw.emojiPicker(dlg, btn),
+  picture: (dlg) => {
+    let inp = dlg.querySelector('input.ci-cw-img');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'ci-cw-img'; inp.style.display = 'none';
+      inp.addEventListener('change', () => {
+        const f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          CI.cw.focusBody(dlg);
+          try { document.execCommand('insertImage', false, String(fr.result)); } catch (e) { CI.cw.toast(dlg, 'Gmail refused the picture.'); return; }
+          CI.cw.touch(dlg);
+          // Gmail drops inline data: images on send, so attach the file too - the recipient gets it.
+          const gfile = dlg.querySelector('input[type=file]');
+          if (gfile) {
+            try {
+              const dt = new DataTransfer(); dt.items.add(f); gfile.files = dt.files;
+              gfile.dispatchEvent(new Event('change', { bubbles: true }));
+              CI.cw.toast(dlg, 'Picture placed inline and attached (Gmail drops inline images on send).');
+            } catch (e) { CI.cw.toast(dlg, 'Picture placed inline. Gmail may drop it on send.'); }
+          } else CI.cw.toast(dlg, 'Picture placed inline. Gmail may drop it on send.');
+        };
+        fr.readAsDataURL(f);
+      });
+      dlg.appendChild(inp);
+    }
+    inp.click();
   },
   popout: (dlg) => {
     dlg.classList.toggle('ci-cw-expand');
@@ -196,6 +232,92 @@ CI.cw.toast = (dlg, msg) => {
   if (!t) { t = CI.cw.mk('div', 'ci-cw-toast'); dlg.appendChild(t); }
   t.textContent = msg; t.classList.add('on');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200);
+};
+
+/* ---------- signature, emoji, pictures ---------- */
+CI.cw.SIG = () => {
+  const s = (CI.settings && CI.settings.signature) || {};
+  return { text: String(s.text || ''), enabled: s.enabled !== false, onNew: s.onNew !== false, onReply: s.onReply === true };
+};
+CI.cw.sigNode = () => {
+  const t = CI.cw.SIG().text.replace(/\s+$/, '');
+  if (!t.trim()) return null;
+  const wrap = document.createElement('div');
+  wrap.className = 'ci-cw-sig';
+  wrap.setAttribute('style', 'font-family:Calibri,Arial,sans-serif;font-size:11pt;margin-top:14px');
+  t.split('\n').forEach((ln, i) => { if (i) wrap.appendChild(document.createElement('br')); wrap.appendChild(document.createTextNode(ln)); });
+  return wrap;
+};
+CI.cw.insertAtCaret = (dlg, node) => {
+  const body = CI.cw.body(dlg); if (!body) return false;
+  const r = CI.cw.range(dlg);
+  if (r) {
+    r.deleteContents(); r.insertNode(node);
+    const nr = document.createRange(); nr.setStartAfter(node); nr.collapse(true);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(nr);
+  } else body.appendChild(node);
+  CI.cw.touch(dlg);
+  return true;
+};
+CI.cw.insertTextLines = (dlg, text) => {
+  const body = CI.cw.body(dlg); if (!body) return false;
+  CI.cw.focusBody(dlg);
+  const r = document.createRange(); r.selectNodeContents(body); r.collapse(false);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  document.execCommand('insertLineBreak');
+  document.execCommand('insertLineBreak');
+  text.replace(/\s+$/, '').split('\n').forEach((ln, i) => {
+    if (i) document.execCommand('insertLineBreak');
+    if (ln) document.execCommand('insertText', false, ln);
+  });
+  CI.cw.touch(dlg);
+  return true;
+};
+CI.cw.applySignature = (dlg) => {
+  const S = CI.cw.SIG();
+  if (!S.enabled || !S.text.trim()) return;
+  const kind = CI.composeKind ? CI.composeKind(dlg) : 'new';
+  if (kind === 'new' ? !S.onNew : !S.onReply) return;
+  const body = CI.cw.body(dlg); if (!body || body.dataset.ciSig) return;
+  body.dataset.ciSig = '1';
+  CI.cw.insertTextLines(dlg, S.text);
+};
+CI.cw.EMOJI = Array.from('\u{1F600}\u{1F603}\u{1F604}\u{1F601}\u{1F606}\u{1F605}\u{1F602}\u{1F642}\u{1F643}\u{1F609}\u{1F60A}\u{1F60D}'
+  + '\u{1F618}\u{1F617}\u{1F61A}\u{1F619}\u{1F61C}\u{1F61D}\u{1F917}\u{1F929}\u{1F914}\u{1F928}\u{1F610}\u{1F611}'
+  + '\u{1F636}\u{1F60F}\u{1F612}\u{1F644}\u{1F62C}\u{1F62E}\u{1F910}\u{1F615}\u{1F634}\u{1F637}\u{1F912}\u{1F915}'
+  + '\u{1F44D}\u{1F44E}\u{1F44C}\u{1F44F}\u{1F64C}\u{1F64F}\u{1F4AA}\u{270C}\u{1F91D}\u{1F44B}\u{1F44A}\u{270B}'
+  + '\u{2764}\u{1F494}\u{1F525}\u{2B50}\u{2728}\u{1F389}\u{1F381}\u{1F4AF}\u{1F44C}\u{1F4A1}\u{2705}\u{274C}'
+  + '\u{26A0}\u{1F4CC}\u{1F4C5}\u{1F4CE}\u{1F4E7}\u{1F4F1}\u{1F4BB}\u{1F4CA}\u{1F4C8}\u{1F680}\u{1F4E6}\u{1F4B0}'
+  + '\u{2615}\u{1F37D}\u{1F370}\u{1F34E}\u{1F355}\u{1F382}\u{1F37E}\u{26BD}\u{1F3C6}\u{1F3AF}\u{1F4DA}\u{1F58A}'
+  + '\u{1F4AC}\u{1F4DE}\u{1F4E2}\u{1F50D}\u{1F512}\u{1F513}\u{1F4A4}\u{1F31F}\u{2600}\u{1F319}\u{1F308}\u{1F4A7}');
+CI.cw.emojiPicker = (dlg, anchor) => {
+  anchor = anchor || dlg.querySelector('[data-cmd=emoji]') || dlg;
+  const open = dlg.querySelector('.ci-cw-emojis');
+  if (open) { open.classList.toggle('on'); return; }
+  const p = CI.cw.mk('div', 'ci-cw-emojis');
+  CI.cw.EMOJI.forEach(ch => {
+    const b = CI.cw.mk('button', 'ci-cw-emj', ch);
+    b.type = 'button';
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', e => {
+      e.preventDefault();
+      CI.cw.focusBody(dlg);
+      document.execCommand('insertText', false, ch);
+      CI.cw.touch(dlg);
+    });
+    p.appendChild(b);
+  });
+  const r = anchor.getBoundingClientRect(), dr = dlg.getBoundingClientRect();
+  const pw = 8 * 26 + 14;
+  p.style.left = Math.max(6, Math.min(Math.round(r.left - dr.left), Math.round(dr.width - pw - 10))) + 'px';
+  p.style.top = Math.round(r.bottom - dr.top + 4) + 'px';
+  dlg.appendChild(p);
+  p.classList.add('on');
+  document.addEventListener('mousedown', function close(ev) {
+    if (p.contains(ev.target) || anchor.contains(ev.target)) return;
+    p.classList.remove('on');
+    document.removeEventListener('mousedown', close, true);
+  }, true);
 };
 
 /* ---------- ribbon markup ---------- */
@@ -271,13 +393,49 @@ CI.cw.panelMessage = (dlg) => {
 CI.cw.panelInsert = (dlg) => {
   const p = CI.cw.mk('div', 'ci-cw-panel'); p.dataset.panel = 'insert'; p.style.display = 'none';
   let { g, b } = CI.cw.group('Items');
-  b.append(CI.cw.ib('attach', 'Attach files', 'attach'), CI.cw.ib('link', 'Insert link', 'link'), CI.cw.ib('table', 'Insert table', 'table'), CI.cw.ib('hr', 'Horizontal line', 'hr'));
+  b.append(CI.cw.ib('attach', 'Attach files', 'attach'), CI.cw.ib('image', 'Insert picture', 'picture'), CI.cw.ib('link', 'Insert link', 'link'), CI.cw.ib('table', 'Insert table', 'table'), CI.cw.ib('hr', 'Horizontal line', 'hr'));
   g.dataset.pri = '2'; p.appendChild(g);
+  ({ g, b } = CI.cw.group(''));
+  b.append(CI.cw.ib('signature', 'Insert signature', 'signature'), CI.cw.ib('emoji', 'Insert emoji', 'emoji'));
+  g.dataset.pri = '3'; p.appendChild(g);
   return p;
+};
+CI.cw.signaturePanel = (dlg) => {
+  const S = CI.cw.SIG();
+  const wrap = CI.cw.mk('div', 'ci-cw-sigset');
+  const head = CI.cw.mk('div', 'ci-cw-grp-l', 'Signature');
+  const ta = CI.cw.mk('textarea', 'ci-cw-sigtext');
+  ta.value = S.text;
+  ta.placeholder = 'Signature text, saved in the extension';
+  ta.rows = 2;
+  ta.addEventListener('input', () => {
+    CI.settings.signature = CI.settings.signature || {};
+    CI.settings.signature.text = ta.value;
+    CI.saveSettings && CI.saveSettings();
+  });
+  const mk = (label, key, val) => {
+    const l = CI.cw.mk('label', 'ci-cw-sigchk');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!val;
+    cb.addEventListener('change', () => {
+      CI.settings.signature = CI.settings.signature || {};
+      CI.settings.signature[key] = cb.checked;
+      CI.saveSettings && CI.saveSettings();
+    });
+    l.append(cb, document.createTextNode(' ' + label));
+    return l;
+  };
+  const row = CI.cw.mk('div', 'ci-cw-sigrow');
+  row.append(mk('Use signature', 'enabled', S.enabled), mk('On new mail', 'onNew', S.onNew), mk('On replies and forwards', 'onReply', S.onReply));
+  wrap.append(head, ta, row);
+  return wrap;
 };
 CI.cw.panelOptions = (dlg) => {
   const p = CI.cw.mk('div', 'ci-cw-panel'); p.dataset.panel = 'options'; p.style.display = 'none';
-  const note = CI.cw.mk('span', 'ci-cw-note', 'Schedule send, confidential mode and importance are not available in this build.');
+  let og = CI.cw.group('Delivery');
+  og.b.append(CI.cw.ib('schedule', 'Schedule send', 'schedule'));
+  og.g.dataset.pri = '2'; p.appendChild(og.g);
+  p.appendChild(CI.cw.signaturePanel(dlg));
+  const note = CI.cw.mk('span', 'ci-cw-note', 'Confidential mode and Drive files are not available here: Gmail only exposes them through its own menus, which the workspace covers.');
   p.appendChild(note);
   return p;
 };
@@ -357,6 +515,7 @@ CI.cw.defaults = (dlg) => {
     const r = document.createRange(); r.selectNodeContents(d); r.collapse(true);
     const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
   }
+  setTimeout(() => { try { CI.cw.applySignature(dlg); } catch (e) {} }, 60);
 };
 CI.cw.fit = (dlg) => {
   const panelsEl = dlg.querySelector('.ci-cw-panels'); if (!panelsEl) return;
