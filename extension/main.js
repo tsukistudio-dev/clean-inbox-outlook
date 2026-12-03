@@ -30,8 +30,8 @@
     const vw = window.innerWidth || 1440;
     if (!S.autoWidths) return { folder: S.widths.folder, list: S.widths.list };
     return {
-      folder: Math.round(Math.max(216, Math.min(280, vw * 0.14))),
-      list: Math.round(Math.max(400, Math.min(720, vw * 0.36)))
+      folder: Math.round(Math.max(190, Math.min(280, vw * 0.15))),
+      list: Math.round(Math.max(300, Math.min(720, vw * 0.36)))
     };
   };
   CI.applyWidths = () => {
